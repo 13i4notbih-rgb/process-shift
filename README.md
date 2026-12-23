@@ -97,4 +97,6 @@ A second rule, `RECEIPT_LINK/v1`, predicts whether ERPNext will accept a draft i
 | [`acceptance/`](acceptance), [`integration/`](integration) | Independent expected results, failure tests and the local stand |
 | [`question_search/`](question_search) | Text matching that suggests a report for a question, [measured on 32 control questions](docs/intent-assistant.md) |
 
-Demo data is derived from B. F. van Dongen, *BPI Challenge 2019*, 4TU.ResearchData, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was classified, filtered to early invoices and pseudonymised.
+## License
+
+Code: [MIT](LICENSE). Demo data is derived from B. F. van Dongen, *BPI Challenge 2019*, 4TU.ResearchData, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was classified, filtered to early invoices and pseudonymised.
