@@ -224,6 +224,66 @@ class History(TestCase):
                     db.execute(sql)
                 db.rollback()
 
+    def test_nothing_can_be_added_to_a_published_dataset(self):
+        extra = "INSERT INTO ps.history_cases VALUES ('A',%s,99,'PASS','x','x',NULL,NULL,'[]')"
+        self.mini()
+        before = self.rows()
+        with psycopg.connect(self.dsn) as db:
+            for level, message in (
+                ("READ COMMITTED", "already published"),
+                ("REPEATABLE READ", "needs READ COMMITTED"),
+            ):
+                with (
+                    self.subTest(level=level),
+                    self.assertRaisesRegex(errors.InsufficientPrivilege, message),
+                ):
+                    db.execute("SET TRANSACTION ISOLATION LEVEL " + level)
+                    db.execute("SELECT set_config('ps.tenant', 'A', true)")
+                    db.execute(extra, ("mini-01",))
+                db.rollback()
+            # The caller can switch company between the policy check and the trigger.
+            for switch in (
+                extra + " RETURNING set_config('ps.tenant', 'B', true)",
+                f"WITH added AS ({extra} RETURNING set_config('ps.tenant', 'B', true)) "
+                "SELECT * FROM added",
+            ):
+                with (
+                    self.subTest(switch=switch),
+                    self.assertRaisesRegex(errors.InsufficientPrivilege, "already published"),
+                ):
+                    db.execute("SELECT set_config('ps.tenant', 'A', true)")
+                    db.execute(switch, ("mini-01",))
+                    db.commit()
+                db.rollback()
+            # Items without a dataset row never become visible either.
+            with self.assertRaises(errors.ForeignKeyViolation):
+                db.execute("SELECT set_config('ps.tenant', 'A', true)")
+                db.execute(extra, ("orphan",))
+                db.commit()
+        self.assertEqual(self.rows(), before)
+
+    def test_nobody_can_publish_while_items_are_being_added(self):
+        publish = (
+            "INSERT INTO ps.history_datasets (tenant_id, dataset_id, version, source_kind, "
+            "source_sha256, rules_version, events, cases, counts, cleared_first) "
+            "VALUES ('A', 'race', gen_random_uuid(), 'custom', repeat('0', 64), 'x', 0, 0, '{}', 0)"
+        )
+        item = "INSERT INTO ps.history_cases VALUES ('A','race',1,'PASS','x','x',NULL,NULL,'[]')"
+        for first, second in ((item, publish), (publish, item)):
+            with (
+                self.subTest(first=first),
+                psycopg.connect(self.dsn) as one,
+                psycopg.connect(self.dsn) as two,
+            ):
+                for db in (one, two):
+                    db.execute("SELECT set_config('ps.tenant', 'A', true)")
+                    db.execute("SET LOCAL lock_timeout = '200ms'")
+                one.execute(first)
+                with self.assertRaises(errors.LockNotAvailable):
+                    two.execute(second)
+                one.rollback()
+                two.rollback()
+
     def test_only_the_fixed_vocabulary_is_stored(self):
         self.custom(
             [*early(timedelta(1)), ("secret note from Ms Example", START)],
@@ -292,7 +352,7 @@ class History(TestCase):
             ],
         )
 
-    def test_paid_before_receipt(self):
+    def test_cleared_before_receipt(self):
         hour = timedelta(hours=1)
         self.custom(
             early(3 * hour, (CLEAR, START + hour)),
@@ -303,17 +363,17 @@ class History(TestCase):
             early(100 * hour, (CLEAR, START + 72 * hour + timedelta(microseconds=1))),
         )
         summary = self.get("/custom/summary").json()
-        self.assertEqual(summary["paid_before_receipt"], 3)
+        self.assertEqual(summary["cleared_before_receipt"], 3)
         self.assertEqual(
             [(r["hours"], r["reached"]) for r in summary["exception_reach"]],
             [(0, 3), (24, 2), (72, 1), (168, 0)],
         )
         self.assertEqual(
-            self.collect("/custom/paid-first"),
+            self.collect("/custom/cleared-first"),
             [(100 * HOUR_US, "P0000005"), (100 * HOUR_US, "P0000006"), (3 * HOUR_US, "P0000001")],
         )
         flags = [
-            self.get(f"/custom/cases/P000000{n}").json()["paid_before_receipt"] for n in (1, 2)
+            self.get(f"/custom/cases/P000000{n}").json()["cleared_before_receipt"] for n in (1, 2)
         ]
         self.assertEqual(flags, [True, False])
 
@@ -351,7 +411,7 @@ class History(TestCase):
         self.get(path, status=422, hours=72, cursor=cursor)
         self.get(path, TOKENS[1], status=422, hours=24, cursor=cursor)
         self.get("/mini-01/received", status=422, after=24, hours=72, cursor=cursor)
-        self.get("/mini-01/paid-first", status=422, cursor=cursor)
+        self.get("/mini-01/cleared-first", status=422, cursor=cursor)
         gap, number, mac = cursor.split(".")
         for bad in ("", "x", f"{int(gap) + 1}.{number}.{mac}", cursor[:-1], cursor + "0"):
             self.get(path, status=422, hours=24, cursor=bad)
@@ -366,7 +426,7 @@ class History(TestCase):
             "/mini-01/curve": {},
             "/mini-01/escalations": {"hours": 24, "cursor": "forged"},
             "/mini-01/received": {"after": 0, "hours": 24},
-            "/mini-01/paid-first": {},
+            "/mini-01/cleared-first": {},
             "/mini-01/cases/P0000001": {},
         }
         for path, params in paths.items():

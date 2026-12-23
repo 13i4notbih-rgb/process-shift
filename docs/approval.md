@@ -4,7 +4,7 @@ A delivery is already recorded. During migration, an invoice kept the purchase o
 
 ## Reproduce the decision offline
 
-From the repository root, run `python3 -B -m processshift.review`. Open `out/review/review.html` in your browser. The demo uses [the second lab run](../examples/repair-run.json). Receipt line IDs differ between disposable sites, including the first [preflight example](../examples/invoices.json).
+From the repository root, run `python3 -B -m processshift.review`. Open `out/review/review.html` in your browser. The demo uses [the recorded lab run](../examples/repair-run.json).
 
 | Button | Local effect |
 | --- | --- |
@@ -40,7 +40,7 @@ The receipt must be mandatory. One submitted receipt row must match the submitte
 | Invoice field | Before | Proposed value for PS-C |
 | --- | --- | --- |
 | `purchase_receipt` | null | `MAT-PRE-2026-00003` |
-| `pr_detail` | null | `e56qs2a8fj` |
+| `pr_detail` | null | `qi0mjsjq4h` |
 
 A SHA-256 ID binds the site, rule version, source snapshot and changes. The ticket contains only the ID, decision and actor. The CLI rereads the source and computes the change itself. A changed input invalidates the ticket. Neither a ticket nor an exported snapshot can initiate an ERP operation.
 

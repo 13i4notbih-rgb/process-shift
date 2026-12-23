@@ -146,24 +146,24 @@ function readWindows(items) {
 
 function readSummary(data) {
   const counts = Object.fromEntries(Object.keys(states).map(state => [state, data.counts[state]]));
-  check([data.cases, data.events, data.paid_before_receipt, ...Object.values(counts)].every(count));
+  check([data.cases, data.events, data.cleared_before_receipt, ...Object.values(counts)].every(count));
   check(Object.values(counts).reduce((a, b) => a + b, 0) === data.cases);
   const thresholds = readWindows(data.thresholds);
   check(thresholds.length === WINDOWS.length);
   check(thresholds.every((row, i) => row.hours === WINDOWS[i] && row.within + row.queue === counts.BLOCK));
   const reach = data.exception_reach.map(({ hours, reached }) => ({ hours, reached }));
   check(reach.length === WINDOWS.length && reach.every((r, i) =>
-    r.hours === WINDOWS[i] && count(r.reached) && r.reached <= data.paid_before_receipt));
+    r.hours === WINDOWS[i] && count(r.reached) && r.reached <= data.cleared_before_receipt));
   return {
     reach, id: data.dataset_id, kind: data.source_kind, hash: data.source_sha256, cases: data.cases,
-    events: data.events, counts, paid: data.paid_before_receipt, thresholds
+    events: data.events, counts, cleared: data.cleared_before_receipt, thresholds
   };
 }
 
 function readCase(data, id) {
   check(data.case_id === id && Object.hasOwn(states, data.state) && Number.isSafeInteger(data.gap_us));
   return {
-    id, gap: data.gap_us, paid: data.paid_before_receipt === true,
+    id, gap: data.gap_us, cleared: data.cleared_before_receipt === true,
     invoice: data.invoice_utc, receipt: data.receipt_utc,
     timeline: data.timeline.map(({ activity, utc }) => {
       check(typeof activity === "string" && (utc === null || typeof utc === "string"));
@@ -257,8 +257,8 @@ export function mountHistory(root, load, { credit } = {}) {
     $("of").textContent = `of ${plural(total, "early item")} would still need a check`;
     $("received").textContent = hours && total ? `${number.format(within)} (${percent(within, total)}) had a goods receipt by then` : "";
     const { reached } = summary.reach.find(r => r.hours === hours);
-    $("reach").textContent = summary.paid
-      ? `${number.format(reached)} of ${plural(summary.paid, "invoice")} cleared without a receipt would have been checked first` : "";
+    $("reach").textContent = summary.cleared
+      ? `${number.format(reached)} of ${plural(summary.cleared, "item")} cleared before the receipt would have been checked first` : "";
     $("windows").replaceChildren(...summary.thresholds.map(w => {
       const button = el("button");
       button.dataset.hours = w.hours;
@@ -284,7 +284,7 @@ export function mountHistory(root, load, { credit } = {}) {
       const earlier = summary.thresholds.find(w => w.hours === before());
       views.received = [`Received ${before() ? `after ${before()} h, ` : ""}within ${hours} h`, within - earlier.within];
     }
-    views.paid = ["Cleared before receipt", summary.paid];
+    views.cleared = ["Cleared before receipt", summary.cleared];
     $("views").replaceChildren(...Object.entries(views).map(([name, [label, total]]) => {
       const button = el("button", label);
       button.dataset.view = name;
@@ -301,7 +301,7 @@ export function mountHistory(root, load, { credit } = {}) {
     $("view-note").textContent = {
       waiting: "Longest delay first.",
       received: "These items left the queue because of the longer wait.",
-      paid: `${number.format(summary.paid)} of ${plural(summary.counts.BLOCK, "early item")} had “Clear Invoice” recorded before the goods receipt. This list does not depend on the waiting time.`
+      cleared: `${number.format(summary.cleared)} of ${plural(summary.counts.BLOCK, "early item")} had “Clear Invoice” recorded before the goods receipt. This list does not depend on the waiting time.`
     }[view];
     cursors = [null];
     loadPage(0);
@@ -310,9 +310,9 @@ export function mountHistory(root, load, { credit } = {}) {
   function endpoint(cursor) {
     const params = new URLSearchParams({ limit: String(PAGE) });
     if (view === "received") params.set("after", before());
-    if (view !== "paid") params.set("hours", hours);
+    if (view !== "cleared") params.set("hours", hours);
     if (cursor !== null) params.set("cursor", cursor);
-    const name = { waiting: "escalations", received: "received", paid: "paid-first" }[view];
+    const name = { waiting: "escalations", received: "received", cleared: "cleared-first" }[view];
     return `history/${encodeURIComponent(summary.id)}/${name}?${params}`;
   }
 
@@ -379,7 +379,7 @@ export function mountHistory(root, load, { credit } = {}) {
     }, ([data, rows, invoice, receipt]) => {
       item = data;
       $("explanation").replaceChildren("Goods receipt recorded ", el("strong", duration(data.gap)), " after the invoice.");
-      if (data.paid) $("explanation").append(" The invoice was already cleared by then.");
+      if (data.cleared) $("explanation").append(" The invoice was already cleared by then.");
       $("timeline").replaceChildren(...rows);
       $("evidence").hidden = false;
       showScale(invoice, receipt);
@@ -398,7 +398,7 @@ export function mountHistory(root, load, { credit } = {}) {
 
   // One line from invoice to receipt, with the moment a person would be asked.
   function showScale(invoice, receipt) {
-    const limit = view === "paid" ? 0 : hours * HOUR_US;
+    const limit = view === "cleared" ? 0 : hours * HOUR_US;
     const late = item.gap > limit;
     const end = Math.max(item.gap, limit);
     const at = value => (value / end * 100).toFixed(2) + "%";
@@ -407,7 +407,7 @@ export function mountHistory(root, load, { credit } = {}) {
     wait.style.width = at(Math.min(limit, item.gap));
     track.append(wait);
     for (const [name, value] of [["invoice", 0], ["check", limit], ["receipt", item.gap]]) {
-      if (name === "check" && (view === "paid" || !limit || !late)) continue;
+      if (name === "check" && (view === "cleared" || !limit || !late)) continue;
       const dot = el("i", "", name);
       dot.style.left = at(value);
       track.append(dot);
@@ -422,7 +422,7 @@ export function mountHistory(root, load, { credit } = {}) {
       facts.append(group);
     };
     fact("invoice", "Invoice registered", invoice);
-    if (view !== "paid") {
+    if (view !== "cleared") {
       fact("check", "Check requested", late ? (hours ? `${windowNames[hours]} later` : "Immediately") : "Not needed");
     }
     fact("receipt", "Goods receipt", receipt);

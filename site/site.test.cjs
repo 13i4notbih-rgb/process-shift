@@ -23,13 +23,13 @@ test("totals match the independent reference and the published findings", async 
   assert.equal(data.early.length, expected.counts.BLOCK);
   assert.deepEqual(summary.thresholds.map(w => w.would_escalate), [13883, 7656, 3901, 902]);
   assert.deepEqual(summary.exception_reach.map(r => r.reached), [14, 13, 13, 13]);
-  assert.equal(summary.paid_before_receipt, 14);
+  assert.equal(summary.cleared_before_receipt, 14);
   const share = w => (w.within_window / 13883 * 100).toFixed(1);
   assert.deepEqual(summary.thresholds.map(share), ["0.0", "44.9", "71.9", "93.5"]);
 });
 
 test("every item cleared before its receipt had its payment block removed first", async () => {
-  const { items } = await load("history/bpi-2019/paid-first?limit=100");
+  const { items } = await load("history/bpi-2019/cleared-first?limit=100");
   assert.equal(items.length, 14);
   for (const { case_id } of items) {
     const { timeline } = await load("history/bpi-2019/cases/" + case_id);
@@ -75,7 +75,7 @@ test("the built page works in a browser, on a phone and without other network ac
   await page.click('[data-hours="168"]');
   assert.equal(await page.textContent("#h-queue"), "902");
   assert.match(await page.textContent("#h-reach"), /^13 of 14/);
-  await page.click('[data-view="paid"]');
+  await page.click('[data-view="cleared"]');
   await page.waitForFunction(() => document.querySelector("#h-page").textContent === "Page 1");
   await page.click("#h-next");
   await page.waitForFunction(() => document.querySelector("#h-page").textContent === "Page 2");

@@ -1,26 +1,18 @@
-"""Offline XES reference and optional read-only acceptance test against the local stand."""
+"""Compare the independent reference with the pinned totals and, on request, with a running API."""
 
 import argparse
 import gzip
 import json
 import os
-import sys
 import tempfile
-from datetime import timedelta
 from http.client import HTTPConnection
 from pathlib import Path
 from urllib.parse import urlencode
 
 from fixture import mini_xml
+from reference import count
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-
-from bpi_replay import Replay, assess  # noqa: E402
-from data.profile_bpi import profile  # noqa: E402
-
-HOURS = (0, 24, 72, 168)
 EXPECTED = json.loads((HERE / "expected.json").read_text(encoding="utf-8"))
 
 
@@ -29,45 +21,8 @@ def require(ok, label):
         raise ValueError(f"Mismatch: {label}")
 
 
-class Oracle(Replay):
-    """Use the original decisions but compare unrounded registration times."""
-
-    def __init__(self):
-        super().__init__(verbose=False)
-        self.within = dict.fromkeys(HOURS, 0)
-        self.invoice_first_count = 0
-
-    def finish_item(self):
-        super().finish_item()
-        state, _, _ = assess(self.trace, self.seq)
-        if state != "BLOCK":
-            return
-        (invoice,) = [t for label, t in self.seq if label == "Record Invoice Receipt"]
-        (receipt,) = [t for label, t in self.seq if label == "Record Goods Receipt"]
-        gap = receipt - invoice
-        require(gap > timedelta(), "positive gap")
-        self.invoice_first_count += 1
-        for hours in HOURS:
-            self.within[hours] += int(gap <= timedelta(hours=hours))
-
-
 def reference(path, dataset):
-    oracle = Oracle()
-    report = profile(path, visitor=oracle)
-    early = oracle.invoice_first_count
-    require(early == report["counts"]["BLOCK"], "early count")
-    result = {
-        "dataset_id": dataset,
-        "source_sha256": report["xes_sha256"],
-        "cases": report["observed"]["traces"],
-        "events": report["observed"]["events"],
-        "decidable": report["decidable"],
-        "counts": dict(report["counts"]),
-        "thresholds": [
-            {"hours": h, "within_window": count, "would_escalate": early - count}
-            for h, count in oracle.within.items()
-        ],
-    }
+    result = count(path, dataset)
     for key, value in EXPECTED[dataset].items():
         require(result[key] == value, f"{dataset} {key}")
     return result

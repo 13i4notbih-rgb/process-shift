@@ -2,6 +2,7 @@
 
 import json
 import signal
+import socket
 import time
 from datetime import datetime, timedelta
 from unittest import TestCase
@@ -496,6 +497,21 @@ class Live(TestCase):
         self.assertNotEqual(original, new)
         self.assertEqual(self.finished(new)["summary"], DATA["summary"])
         print("PASS missing migrations and stopped DB returned 503, recovered queued and new runs")
+
+    def test_port_is_reusable_after_a_stop_but_never_shared(self):
+        with local_demo() as demo:
+            port = demo.port
+            # The server closes first, so its side of the connection stays in TIME_WAIT.
+            demo.client.get("/ready", headers={"Connection": "close"})
+        with local_demo(port=port) as demo:
+            self.assertEqual(demo.client.get("/ready").status_code, 200)
+            with self.assertRaises(OSError), local_demo(port=port):
+                self.fail("two stands on one port")
+        # A server on all addresses also answers on the loopback address.
+        with socket.create_server(("0.0.0.0", 0)) as other:
+            port = other.getsockname()[1]
+            with self.assertRaises(OSError), local_demo(port=port):
+                self.fail("took the port of another server")
 
     def test_filters_timelines_and_pagination(self):
         self.start()

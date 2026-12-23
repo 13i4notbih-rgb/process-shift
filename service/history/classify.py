@@ -16,7 +16,7 @@ class Row(NamedTuple):
     reason: str
     category: str
     gap_us: int | None
-    paid_after_us: int | None
+    cleared_after_us: int | None
     timeline: list[tuple[str, int | None]]
 
 
@@ -30,14 +30,14 @@ class Classifier(Replay):
 
     def decided(self, state, reason):
         self.case_no += 1
-        gap = paid = None
+        gap = cleared_after = None
         if state == "BLOCK":
             at = dict(self.seq)  # Exactly one invoice and one receipt in this state
             invoice, receipt = at["Record Invoice Receipt"], at["Record Goods Receipt"]
             gap = (receipt - invoice) // MICROSECOND
             cleared = min((t for name, t in self.seq if name == "Clear Invoice"), default=None)
             if cleared is not None and cleared < receipt:
-                paid = (cleared - invoice) // MICROSECOND
+                cleared_after = (cleared - invoice) // MICROSECOND
         category = self.trace.get("Item Category", "")
         self.emit(
             Row(
@@ -46,7 +46,7 @@ class Classifier(Replay):
                 reason,
                 category if category in CATEGORIES else "Unrecognised category",
                 gap,
-                paid,
+                cleared_after,
                 [
                     (
                         name if name in MAPPING else "Unrecognised activity",

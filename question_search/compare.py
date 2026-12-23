@@ -9,8 +9,7 @@ from pathlib import Path
 
 from processshift.demo import QUESTIONS, examples
 
-from .adapter import INTENTS
-from .evaluate import load, metrics
+from .questions import INTENTS, load, metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTROL = ROOT / "acceptance/intent-eval.csv"
@@ -24,7 +23,6 @@ def sha(path):
 
 def summary(trials):
     stats = metrics(trials)
-    del stats["p95_ms"]  # Keep the quality report deterministic.
     pairs = Counter((r["expected"], r["actual"]) for r in trials)
     stats["correct"] = sum(pairs[label, label] for label in INTENTS)
     stats["manual_rate"] = stats["manual"] / len(trials)

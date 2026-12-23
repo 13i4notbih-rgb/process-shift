@@ -46,7 +46,7 @@ class Reach(Model):
 
 class HistorySummary(HistoryDataset):
     decidable: int
-    paid_before_receipt: int
+    cleared_before_receipt: int
     exception_reach: list[Reach]
     counts: Counts
     thresholds: list[Window]
@@ -77,7 +77,7 @@ class HistoryCase(Model):
     reason: str
     category: str
     gap_us: int | None
-    paid_before_receipt: bool
+    cleared_before_receipt: bool
     invoice_utc: datetime | None
     receipt_utc: datetime | None
     timeline: list[HistoryEvent]
@@ -90,7 +90,7 @@ class Stored:
     version: UUID
     dataset: HistoryDataset
     counts: Counts
-    paid_first: int
+    cleared_first: int
 
 
 class HistoryStore(Protocol):
@@ -107,6 +107,6 @@ class HistoryStore(Protocol):
         after: tuple[int, int] | None,
         size: int,
         *,
-        paid_first: bool = False,
+        cleared_first: bool = False,
     ) -> list[tuple[int, int]]: ...
     def case(self, tenant: Tenant, dataset_id: str, case_no: int) -> HistoryCase: ...

@@ -11,9 +11,8 @@ from html import escape
 from pathlib import Path
 from string import Template
 
-from ai.adapter import INTENTS
-from ai.evaluate import load
 from lab.verify import SCENARIOS, compare
+from question_search.questions import INTENTS, load
 from starter.core import from_csv
 
 from . import review
@@ -22,7 +21,7 @@ from .repair import preview, scan
 
 HERE = Path(__file__).resolve().parent
 TRAINING = HERE.parent / "examples/demo.csv"
-QUESTIONS = HERE.parent / "ai/intents.csv"
+QUESTIONS = HERE.parent / "question_search/intents.csv"
 OUTPUT = Path("out/demo/index.html")
 
 # Each group has both an observation and a consequence under RECEIPT_FIRST/v1.

@@ -21,16 +21,16 @@ python3 -B -m unittest discover -v
 python3 -B -m processshift.demo
 node tests/demo-ui.cjs
 node tests/intent-search.cjs
-python3 -B -m ai.compare_intents --calibrate
-python3 -B -m ai.evaluate --csv acceptance/intent-eval.csv
-python3 -B -m ai.compare_intents --control
+python3 -B -m question_search.compare --calibrate
+python3 -B -m question_search.questions acceptance/intent-eval.csv
+python3 -B -m question_search.compare --control
 ```
 
-The `ai.evaluate` command checks the CSV format only. The last command checks the control hash and class balance, then measures frozen settings. It supplies unlabelled questions to Node over stdin. Python joins predictions to expected labels afterwards. Neither OpenRouter nor Qwen participates.
+The `question_search.questions` command checks the CSV format only. The last command checks the control hash and class balance, then measures frozen settings. It supplies unlabelled questions to Node over stdin. Python joins predictions to expected labels afterwards.
 
 ## Frozen protocol · examples-v1
 
-[One matcher](../processshift/intent.js) runs in the browser and in [Node](../ai/intent_batch.cjs). The index uses 24 DE/EN rows of [ai/intents.csv](../ai/intents.csv), three per intent per language. Each question searches only its selected language. Text is lowercased, normalized with NFKC, mapped from ß to ss and split into Unicode letter and number runs.
+[One matcher](../processshift/intent.js) runs in the browser and in [Node](../question_search/intent_batch.cjs). The index uses the 24 German and English rows of [question_search/intents.csv](../question_search/intents.csv), three per intent per language. The file also has 12 Russian rows, which nothing uses. They stay because the file is part of the frozen protocol. Each question searches only its selected language. Text is lowercased, normalized with NFKC, mapped from ß to ss and split into Unicode letter and number runs.
 
 | Method | Minimum score | Minimum lead over a different class | Correct on development leave-one-out | MANUAL |
 | --- | ---: | ---: | ---: | ---: |
@@ -42,13 +42,13 @@ The `ai.evaluate` command checks the CSV format only. The last command checks th
 - **Character TF-IDF** uses 3–5 character fragments of the space-joined tokens with one boundary space at either end. Weight is `(1 + ln(count)) × (1 + ln((1 + N) / (1 + df)))`. The candidate examples supply document frequencies. Unseen query fragments have zero document frequency and contribute to the query norm. Ranking uses cosine similarity.
 - **Guided search** combines 60% character similarity and 40% cosine similarity of binary wording cues. These hand-written DE/EN cues cover history, conditions, comparisons, brief references, payment and interventions. They came from the task and development examples. A pair with no character overlap scores zero. The closest example supplies the label. Scope checks can only withhold a suggestion. In particular, detected payment constraints and ERP operations cannot select a report, and a receipt-first proposal needs invoice or receipt terminology. The percentage shown in the page measures wording similarity. It has no probabilistic interpretation.
 
-For each method, [calibration](../ai/compare_intents.py) removes each development row before building the index and computing IDF. The nearest example of a different class determines the lead. A weak score or a small lead returns MANUAL. The grid tests score floors from 0.10 to 0.50 in steps of 0.05 and margin floors from 0.02 to 0.10 in steps of 0.02. Selection maximizes four-class macro-F1, then correct answers, then minimizes false RECEIPT_FIRST suggestions. Remaining ties prefer the higher score floor, then the higher margin floor. The page uses guided search based on this development comparison. These tuning results cannot estimate performance on new questions.
+For each method, [calibration](../question_search/compare.py) removes each development row before building the index and computing IDF. The nearest example of a different class determines the lead. A weak score or a small lead returns MANUAL. The grid tests score floors from 0.10 to 0.50 in steps of 0.05 and margin floors from 0.02 to 0.10 in steps of 0.02. Selection maximizes four-class macro-F1, then correct answers, then minimizes false RECEIPT_FIRST suggestions. Remaining ties prefer the higher score floor, then the higher margin floor. The page uses guided search based on this development comparison. These tuning results cannot estimate performance on new questions.
 
 SHA-256 inputs and matcher at freeze
 
 | File | SHA-256 |
 | --- | --- |
-| `ai/intents.csv` | `e41109c4f70e8719186a1137341e6f935bd8704ebd9efa5639a477046dd525b5` |
+| `question_search/intents.csv` | `e41109c4f70e8719186a1137341e6f935bd8704ebd9efa5639a477046dd525b5` |
 | `acceptance/intent-eval.csv` | `b525abb71e0a477d86ba0251d71e7c445f486571c0d8799e571c3662aa11e474` |
 | `processshift/intent.js` | `fc26082960f36f83d6ea5cf50061177070cedf174ee112f0d7f43dd0f2b56c1a` |
 
@@ -141,7 +141,7 @@ Each cell lists counts in the order **R / B / C / U / M**. Rows are expected int
 
 ### Verification record
 
-- **Automated, in the repository.** All 104 Python tests passed, including the previous 98. The BPI self-test, original CLI reports, both review exports, demo interactions and matcher checks passed. The Python calibration test needs Node and skips if Node is missing. This run had no skips.
+- **Automated, in the repository.** All Python tests of that date passed. The BPI self-test, original CLI reports, both review exports, demo interactions and matcher checks passed. The Python calibration test needs Node and skips if Node is missing. This run had no skips.
 - **Additional local checks.** Repeated builds produced byte-identical HTML without changing the existing review ledger or other report contents. A second scoring run produced identical JSON. A separate calculation reproduced all nine sets of accuracy, macro-F1, MANUAL, false R and confusion counts. The page contained exactly the 24 development examples and no control questions.
 - **Browser automation.** Offline Chromium over `file://` at 390 and 1440 px passed keyboard selection, cancellation, stale confirmations, literal text, length limits, evidence navigation and preservation of both PS-C decisions. The assistant produced no requests, downloads or console messages. Separate CSV copies changed the result to 1 of 3, 0 of 1 and no assessable items while the BPI and ERP sections stayed independent.
 - **Visual inspection.** Desktop and mobile screenshots were inspected for wrapping, readable controls and the distinction between suggestion and result. The narrow layout wraps the question above the language picker and button. Other browser engines and assistive technologies were not tested.

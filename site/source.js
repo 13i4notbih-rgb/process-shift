@@ -14,11 +14,11 @@ export function createSource(data) {
     return {
       id: "P" + String(no).padStart(7, "0"), no, events, invoice, receipt,
       gap: (receipt - invoice) * MINUTE_US,
-      paidAfter: cleared < receipt ? (cleared - invoice) * MINUTE_US : null
+      clearedAfter: cleared < receipt ? (cleared - invoice) * MINUTE_US : null
     };
   }).sort((a, b) => b.gap - a.gap || a.no - b.no);
   const byId = new Map(early.map(row => [row.id, row]));
-  const paid = early.filter(row => row.paidAfter !== null);
+  const exceptions = early.filter(row => row.clearedAfter !== null);
   const utc = minutes => new Date(minutes * 60_000).toISOString().replace(".000Z", "Z");
 
   const window_ = hours => {
@@ -42,9 +42,9 @@ export function createSource(data) {
     if (route === "summary") {
       return {
         ...data.dataset, counts: data.counts, decidable: data.counts.PASS + data.counts.BLOCK,
-        paid_before_receipt: paid.length, thresholds: WINDOWS.map(window_),
+        cleared_before_receipt: exceptions.length, thresholds: WINDOWS.map(window_),
         exception_reach: WINDOWS.map(hours => ({
-          hours, reached: paid.filter(row => row.paidAfter > hours * HOUR_US).length
+          hours, reached: exceptions.filter(row => row.clearedAfter > hours * HOUR_US).length
         }))
       };
     }
@@ -55,11 +55,11 @@ export function createSource(data) {
       const after = Number(query.get("after")) * HOUR_US;
       return page(early.filter(row => row.gap > after && row.gap <= hours), query);
     }
-    if (route === "paid-first") return page(paid, query);
+    if (route === "cleared-first") return page(exceptions, query);
     const row = byId.get(id);
     if (!row) throw Object.assign(new Error("Not found"), { status: 404 });
     return {
-      case_id: row.id, state: "BLOCK", gap_us: row.gap, paid_before_receipt: row.paidAfter !== null,
+      case_id: row.id, state: "BLOCK", gap_us: row.gap, cleared_before_receipt: row.clearedAfter !== null,
       invoice_utc: utc(row.invoice), receipt_utc: utc(row.receipt),
       timeline: row.events.map(([name, minutes]) => ({ activity: data.activities[name], utc: utc(minutes) }))
     };

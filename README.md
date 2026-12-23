@@ -17,8 +17,8 @@ The replay ran on the [BPI Challenge 2019](https://doi.org/10.4121/uuid:d06aff4b
 | 72 hours | 3,901 | 13 of 14 |
 | 7 days | **902** | **13 of 14** |
 
-- An early invoice is one registered before its goods receipt. There were 13,883, or 7.5% of the 186,136 items with a clear order of events.
-- An exception is an early invoice that was cleared before the goods receipt was recorded. There were only 14.
+- A **goods receipt** is the warehouse record that a delivery arrived. An early invoice is one registered before it. There were 13,883, or 7.5% of the 186,136 items with a clear order of events.
+- An **exception** is an early invoice that was cleared before the goods receipt was recorded. Cleared means closed in the books, normally because it was paid. There were only 14.
 - So a hard block would stop 13,883 items to catch 14. Waiting 7 days before asking someone to check leaves 94% fewer items and still reaches 13 of the 14.
 
 This is a look back at recorded timestamps in one log. It is not a client deployment and it does not measure savings. [Method and limits](docs/findings.md)
@@ -42,7 +42,7 @@ docker compose up --build --wait
 # open http://127.0.0.1:8000/operator/#history and sign in with PS_A_TOKEN from .env
 ```
 
-It starts PostgreSQL, the API and a worker with a small synthetic history. Without Docker, `python3.12 -B integration/service/stand.py start` runs the same service with a private PostgreSQL. [Import the full log](docs/findings.md#reproduce-it)
+It starts PostgreSQL, the API and a worker with a small synthetic history. Without Docker, `python3.12 -B integration/service/stand.py start` runs the same service with a private PostgreSQL on macOS or Linux. [Import the full log](docs/findings.md#reproduce-it)
 
 ## How it is built
 
@@ -57,10 +57,11 @@ flowchart LR
   worker -- "publish once" --> db
 ```
 
-- **Companies are separated in the database.** Row-level security is forced on every table. Another company's run looks the same as one that does not exist.
-- **Each service has its own database role.** The importer can add history and nothing else. The worker can only call four queue functions.
+- **Companies are separated in the database.** Row-level security is forced on every table with company data. Another company's run looks the same as one that does not exist.
+- **Each service has its own database role.** The importer can add a new history but cannot change a published one. The worker can only call four queue functions.
 - **A retry does not create a second run.** The same key and body return the same run, even if the first response was lost.
 - **A crashed or stuck worker does not corrupt a result.** Its lease expires, another worker takes over, and PostgreSQL rejects anything the first one sends late.
+- **The queue is tested on a small fixed sample.** Simulation runs use a 10-item training log, which keeps every failure test exact. The historical replay handles the full log.
 - **Unclear data is never guessed.** 50,056 items had an unclear history. They are counted and shown, but never added to the queue.
 
 Python 3.12, FastAPI, Pydantic, psycopg 3, PostgreSQL 16, plain JavaScript with a strict content security policy, Playwright and axe. [Architecture and decisions](docs/architecture.md)
@@ -69,13 +70,13 @@ Python 3.12, FastAPI, Pydantic, psycopg 3, PostgreSQL 16, plain JavaScript with 
 
 | Suite | Tests | What it runs against |
 | --- | ---: | --- |
-| Rules, reports, repair and intent search | 100 | Python standard library only |
-| HTTP contract and history API | 30 | ASGI, PostgreSQL |
+| Rules, reports, repair and intent search | 88 | Python standard library only |
+| HTTP contract and history API | 32 | ASGI, PostgreSQL |
 | Storage and worker | 34 | PostgreSQL, real processes |
-| Failure and recovery | 14 | HTTP, PostgreSQL, killed and frozen processes |
+| Failure and recovery | 15 | HTTP, PostgreSQL, killed and frozen processes |
 | Screens and static demo | 24 | Chromium with axe accessibility scans |
 
-A separate browser scenario runs the whole path against PostgreSQL, including a response lost after commit. Expected totals come from a second, independent implementation in [`acceptance/`](acceptance). On one laptop the full log imports in 25 seconds and the four-window summary has a p95 of 12 ms over HTTP. [Evidence and measurements](docs/testing.md)
+A separate browser scenario runs the whole path against PostgreSQL, including a response lost after commit. Expected totals come from a [second implementation](acceptance/history/reference.py) that shares no code with the product and agrees with it on the full log. On one laptop the full log imported in 35 to 79 seconds over three runs, and the four-window summary had a p95 below 20 ms over HTTP. [Evidence and measurements](docs/testing.md)
 
 ```sh
 python3.12 -B integration/service/stand.py test --browser
@@ -83,7 +84,7 @@ python3.12 -B integration/service/stand.py test --browser
 
 ## Tested against a real ERP
 
-A second rule, `RECEIPT_LINK/v1`, predicts whether ERPNext will accept a draft invoice. It was tested in GitHub Actions on a disposable ERPNext 16.63.0 site with five synthetic invoices. Checking only that a receipt exists predicted 4 of 5 outcomes. Checking the links between document lines predicted all 5. The missed case was then repaired behind an approval step, and a retry created no duplicate. [ERPNext experiment](docs/erpnext.md)
+A second rule, `RECEIPT_LINK/v1`, predicts whether ERPNext will accept a draft invoice. It was tested in GitHub Actions on a disposable ERPNext 16.63.0 site with five synthetic invoices. Checking only that a receipt exists predicted 4 of 5 outcomes. Checking the links between document lines predicted all 5. The missed case was then repaired after a simulated approval, and a retry created no duplicate. [ERPNext experiment](docs/erpnext.md)
 
 ## Repository
 
@@ -94,6 +95,6 @@ A second rule, `RECEIPT_LINK/v1`, predicts whether ERPNext will accept a draft i
 | [`ui/`](ui), [`site/`](site) | Operator screens and the static demo |
 | [`lab/`](lab) | ERPNext experiment |
 | [`acceptance/`](acceptance), [`integration/`](integration) | Independent expected results, failure tests and the local stand |
-| [`ai/`](ai) | Optional question matching, [measured on 32 control questions](docs/intent-assistant.md) |
+| [`question_search/`](question_search) | Text matching that suggests a report for a question, [measured on 32 control questions](docs/intent-assistant.md) |
 
 Demo data is derived from B. F. van Dongen, *BPI Challenge 2019*, 4TU.ResearchData, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was classified, filtered to early invoices and pseudonymised.

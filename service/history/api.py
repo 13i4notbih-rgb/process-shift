@@ -53,10 +53,12 @@ def build_history(store: HistoryStore, identities: Identities) -> APIRouter:
             raise Fault(422, "INVALID_CURSOR")
         return gap_us, case_no
 
-    def page(tenant, dataset_id, limit, cursor, *, above=0, up_to=None, paid=False) -> GapPage:
+    def page(
+        tenant, dataset_id, limit, cursor, *, above=0, up_to=None, cleared_only=False
+    ) -> GapPage:
         """Early items with above < gap <= up_to, longest gap first."""
         # Visibility first. A foreign dataset looks missing, even with a bad cursor.
-        scope = (tenant, store.dataset(tenant, dataset_id).version, above, up_to, paid)
+        scope = (tenant, store.dataset(tenant, dataset_id).version, above, up_to, cleared_only)
         start = None if cursor is None else unseal(scope, cursor)
         rows = store.gaps(
             tenant,
@@ -65,7 +67,7 @@ def build_history(store: HistoryStore, identities: Identities) -> APIRouter:
             None if up_to is None else up_to * HOUR_US,
             start,
             limit + 1,
-            paid_first=paid,
+            cleared_first=cleared_only,
         )
         return GapPage(
             items=[Gap(case_id=public_id(no), gap_us=gap) for gap, no in rows[:limit]],
@@ -91,7 +93,7 @@ def build_history(store: HistoryStore, identities: Identities) -> APIRouter:
         return HistorySummary(
             **stored.dataset.model_dump(),
             counts=stored.counts,
-            paid_before_receipt=stored.paid_first,
+            cleared_before_receipt=stored.cleared_first,
             exception_reach=store.reach(tenant, dataset_id, WINDOWS),
             decidable=stored.counts.PASS + stored.counts.BLOCK,
             thresholds=store.windows(tenant, dataset_id, WINDOWS),
@@ -128,12 +130,12 @@ def build_history(store: HistoryStore, identities: Identities) -> APIRouter:
             raise Fault(422, "INVALID_REQUEST")
         return page(request.state.user.tenant, dataset_id, limit, cursor, above=after, up_to=hours)
 
-    @router.get("/history/{dataset_id}/paid-first")
-    def paid_first(
+    @router.get("/history/{dataset_id}/cleared-first")
+    def cleared_first(
         request: Request, dataset_id: DatasetID, limit: Limit = 50, cursor: Cursor = None
     ) -> GapPage:
         """Early invoices cleared before the goods receipt was recorded."""
-        return page(request.state.user.tenant, dataset_id, limit, cursor, paid=True)
+        return page(request.state.user.tenant, dataset_id, limit, cursor, cleared_only=True)
 
     @router.get("/history/{dataset_id}/cases/{case_id}")
     def case(

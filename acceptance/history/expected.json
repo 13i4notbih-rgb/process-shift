@@ -17,6 +17,19 @@
     "events": 1595923,
     "cases": 251734,
     "decidable": 186136,
-    "counts": {"BLOCK": 13883, "PASS": 172253, "REVIEW": 50056, "EXCLUDED": 15542}
+    "counts": {"BLOCK": 13883, "PASS": 172253, "REVIEW": 50056, "EXCLUDED": 15542},
+    "cleared_before_receipt": 14,
+    "thresholds": [
+      {"hours": 0, "within_window": 0, "would_escalate": 13883},
+      {"hours": 24, "within_window": 6227, "would_escalate": 7656},
+      {"hours": 72, "within_window": 9982, "would_escalate": 3901},
+      {"hours": 168, "within_window": 12981, "would_escalate": 902}
+    ],
+    "exception_reach": [
+      {"hours": 0, "reached": 14},
+      {"hours": 24, "reached": 13},
+      {"hours": 72, "reached": 13},
+      {"hours": 168, "reached": 13}
+    ]
   }
 }

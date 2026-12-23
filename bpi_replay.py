@@ -1,10 +1,9 @@
-"""ProcessShift · BPI 2019. Run inside the starter directory with Python 3.11+.
+"""Classify the BPI Challenge 2019 log offline. Python 3.11+, standard library only.
 
 python3 -B bpi_replay.py
 python3 -B bpi_replay.py --self-test
 
-No network or third-party packages. This extension uses data/profile_bpi.py and
-starter/core.py. It writes only out/bpi-analysis.json. Source:
+Uses data/profile_bpi.py and starter/core.py and writes only out/bpi-analysis.json. Source:
 van Dongen, B.F. (2019), Dataset BPI Challenge 2019, 4TU.Centre for Research Data,
 https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1 .
 """
@@ -94,7 +93,6 @@ MAPPING = {
     **dict.fromkeys(CONTEXT, "CONTEXT"),
 }
 EXTRA = ("Item Type", "Goods Receipt", "GR-Based Inv. Verif.")
-UTC = UTC
 
 
 def flag(s):

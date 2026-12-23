@@ -24,9 +24,9 @@ class Demo(unittest.TestCase):
             shutil.copytree(
                 ROOT / folder, self.root / folder, ignore=shutil.ignore_patterns("__pycache__")
             )
-        (self.root / "ai").mkdir()
-        for name in ("__init__.py", "adapter.py", "evaluate.py", "intents.csv"):
-            shutil.copyfile(ROOT / "ai" / name, self.root / "ai" / name)
+        (self.root / "question_search").mkdir()
+        for name in ("__init__.py", "questions.py", "intents.csv"):
+            shutil.copyfile(ROOT / "question_search" / name, self.root / "question_search" / name)
         examples = self.root / "examples"
         examples.mkdir()
         self.csv = examples / "demo.csv"
@@ -58,7 +58,7 @@ class Demo(unittest.TestCase):
         out = self.root / "out"
         self.assertEqual([p for p in out.rglob("*") if p.is_file()], [self.output])
         review.run(out / "review")
-        for filename in ("links.html", "links.json", "report.html", "bpi-report.html"):
+        for filename in ("links.html", "links.json", "report.html"):
             (out / filename).write_text("another report")
 
         def inventory():

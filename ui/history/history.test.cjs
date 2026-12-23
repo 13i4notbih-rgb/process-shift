@@ -17,7 +17,7 @@ const dataset = {
   rules_version: "test", events: 59, cases: 19
 };
 const summary = {
-  ...dataset, decidable: 9, paid_before_receipt: 1, counts: { PASS: 2, BLOCK: 7, REVIEW: 8, EXCLUDED: 2 },
+  ...dataset, decidable: 9, cleared_before_receipt: 1, counts: { PASS: 2, BLOCK: 7, REVIEW: 8, EXCLUDED: 2 },
   thresholds: [0, 24, 72, 168].map(window_),
   exception_reach: [0, 24, 72, 168].map(hours => ({ hours, reached: hours < 168 ? 1 : 0 }))
 };
@@ -36,7 +36,7 @@ function answer({ path, query }) {
       + String(us % 1000).padStart(3, "0") + "Z";
     return { json: {
       case_id: item, state: "BLOCK", reason: "INVOICE_BEFORE_RECEIPT", category: "x", gap_us,
-      paid_before_receipt: item === "P0000007", invoice_utc: at(0), receipt_utc: at(gap_us),
+      cleared_before_receipt: item === "P0000007", invoice_utc: at(0), receipt_utc: at(gap_us),
       timeline: [
         { activity: "Create Purchase Order Item", utc: "2018-12-31T00:00:00Z" },
         { activity: "Record Invoice Receipt", utc: at(0) },
@@ -47,7 +47,7 @@ function answer({ path, query }) {
   let rows = gaps;
   if (route === "escalations") rows = gaps.filter(g => g.gap_us > query.hours * HOUR);
   if (route === "received") rows = gaps.filter(g => g.gap_us > query.after * HOUR && g.gap_us <= query.hours * HOUR);
-  if (route === "paid-first") rows = gaps.slice(0, 1);
+  if (route === "cleared-first") rows = gaps.slice(0, 1);
   const start = Number(query.cursor || 0);
   const end = start + 2; // Smaller pages than requested, so navigation is exercised
   return { json: { items: rows.slice(start, end), next_cursor: end < rows.length ? String(end) : null } };
@@ -85,7 +85,7 @@ test("windows change the queue, the list and the evidence, and return to the sam
     if (received !== null) assert.equal(await page.textContent('[data-view="received"] b'), String(received));
     assert.equal(await page.locator("[data-hours]:focus").getAttribute("data-hours"), String(hours));
   }
-  assert.match(await page.textContent("#h-reach"), /^1 of 1 invoice /);
+  assert.match(await page.textContent("#h-reach"), /^1 of 1 item cleared before the receipt /);
   await page.click('[data-hours="72"]');
   await page.click('[data-view="received"]');
   await until(page, "#h-item", "P0000004");
@@ -107,9 +107,9 @@ test("pages reset with the selection and exceptions ignore the waiting time", as
   await page.click('[data-hours="24"]');
   await until(page, "#h-page", "Page 1");
   assert.equal(m.calls.filter(c => c.path.endsWith("/escalations")).at(-1).query.cursor, undefined);
-  await page.click('[data-view="paid"]');
+  await page.click('[data-view="cleared"]');
   await until(page, "#h-explanation", "already cleared");
-  assert.deepEqual(Object.keys(m.calls.filter(c => c.path.endsWith("/paid-first")).at(-1).query), ["limit"]);
+  assert.deepEqual(Object.keys(m.calls.filter(c => c.path.endsWith("/cleared-first")).at(-1).query), ["limit"]);
   assert.match(await page.textContent("#h-view-note"), /1 of 7 early items/);
 });
 
@@ -170,7 +170,7 @@ test("inconsistent totals are refused, empty companies and empty groups are expl
     if (mode === "zero") {
       const zero = w => ({ ...w, within_window: 0, would_escalate: 0 });
       if (path.endsWith("/summary")) {
-        return { json: { ...summary, cases: 8, decidable: 0, paid_before_receipt: 0,
+        return { json: { ...summary, cases: 8, decidable: 0, cleared_before_receipt: 0,
           exception_reach: summary.exception_reach.map(r => ({ ...r, reached: 0 })),
           counts: { PASS: 0, BLOCK: 0, REVIEW: 8, EXCLUDED: 0 }, thresholds: summary.thresholds.map(zero) } };
       }

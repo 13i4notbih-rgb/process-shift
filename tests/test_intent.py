@@ -10,9 +10,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from ai import compare_intents
-from ai.adapter import INTENTS
 from processshift import demo, review
+from question_search import compare
+from question_search.questions import INTENTS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,7 +40,7 @@ class IntentTests(unittest.TestCase):
             Counter((r["lang"], r["intent"]) for r in rows),
             {(lang, intent): 3 for lang in ("de", "en") for intent in INTENTS},
         )
-        self.assertIn(compare_intents.MATCHER.read_text(encoding="utf-8"), page)
+        self.assertIn(compare.MATCHER.read_text(encoding="utf-8"), page)
         for forbidden in (
             "openrouter.ai",
             "11434",
@@ -86,7 +86,7 @@ class IntentTests(unittest.TestCase):
     def test_manual_is_a_miss_and_matrices_include_it(self):
         predicted = ["RECEIPT_FIRST", "MANUAL", "CLARIFY", "RECEIPT_FIRST"]
         rows = [dict(expected=k, actual=v, ms=1) for k, v in zip(INTENTS, predicted, strict=True)]
-        stats = compare_intents.summary(rows)
+        stats = compare.summary(rows)
         self.assertEqual(stats["correct"], 2)
         self.assertEqual(stats["accuracy"], 0.5)
         self.assertEqual(stats["manual_rate"], 0.25)
@@ -98,15 +98,15 @@ class IntentTests(unittest.TestCase):
     def test_hash_guard_precedes_control_evaluation(self):
         wrong = self.root / "wrong.csv"
         wrong.write_text("changed")
-        with patch.object(compare_intents, "CONTROL", wrong):
+        with patch.object(compare, "CONTROL", wrong):
             with self.assertRaisesRegex(ValueError, "control CSV hash"):
-                compare_intents.compare()
+                compare.compare()
 
     @unittest.skipUnless(shutil.which("node"), "Node required for the in-browser matcher")
     def test_development_calibration_excludes_each_query(self):
         # The control file need not even exist when choosing thresholds.
-        with patch.object(compare_intents, "CONTROL", self.root / "absent.csv"):
-            report = compare_intents.compare(calibrate=True)
+        with patch.object(compare, "CONTROL", self.root / "absent.csv"):
+            report = compare.compare(calibrate=True)
         self.assertEqual(report["dataset"], "development-loo")
         self.assertNotIn("control", report["sha256"])
         settings = subprocess.check_output(

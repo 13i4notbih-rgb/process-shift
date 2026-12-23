@@ -1,5 +1,6 @@
 """Local process boundary shared by the demo and its acceptance tests."""
 
+import errno
 import secrets
 import socket
 import subprocess
@@ -67,7 +68,14 @@ class Demo:
     def start_api(self, port=0, expected=200):
         # Pass the bound socket directly to uvicorn. No port selection race or
         # readiness probe against an unrelated server already using that port.
+        if port:
+            # SO_REUSEADDR would let macOS share the port with a server on all addresses.
+            with socket.socket() as probe:
+                if probe.connect_ex((HOST, port)) == 0:
+                    raise OSError(errno.EADDRINUSE, f"Port {port} is in use")
         with socket.socket() as sock:
+            # Old connections of a stopped stand must not block the next start.
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind((HOST, port))
             self.port = sock.getsockname()[1]
             self.api = self._spawn(

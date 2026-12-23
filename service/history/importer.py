@@ -67,10 +67,10 @@ class Loader(Classifier):
         self.write = write
         self.batch = batch
         self.rows = []
-        self.paid_first = 0
+        self.cleared_first = 0
 
     def add(self, row: Row):
-        self.paid_first += row.paid_after_us is not None
+        self.cleared_first += row.cleared_after_us is not None
         self.rows.append((*row[:-1], json.dumps(row.timeline, separators=(",", ":"))))
         if len(self.rows) >= self.batch:
             self.flush()
@@ -116,7 +116,7 @@ def import_log(
                 """
                 INSERT INTO ps.history_cases
                     (tenant_id, dataset_id, case_no, state, reason, category, gap_us,
-                     paid_after_us, timeline)
+                     cleared_after_us, timeline)
                 SELECT %s, %s, * FROM unnest(%s::int[], %s::text[], %s::text[], %s::text[],
                                              %s::bigint[], %s::bigint[], %s::jsonb[])
                 """,
@@ -137,7 +137,7 @@ def import_log(
         # Compare what the database holds with what the classifier counted.
         stored = db.execute(
             "SELECT state, count(*), sum(jsonb_array_length(timeline)), "
-            "count(*) FILTER (WHERE paid_after_us IS NOT NULL) FROM ps.history_cases "
+            "count(*) FILTER (WHERE cleared_after_us IS NOT NULL) FROM ps.history_cases "
             "WHERE tenant_id=%s AND dataset_id=%s GROUP BY state",
             (tenant, dataset_id),
         ).fetchall()
@@ -148,13 +148,13 @@ def import_log(
             counts != dict(report["counts"])
             or sum(counts.values()) != cases
             or sum(row[2] for row in stored) != events
-            or sum(row[3] for row in stored) != loader.paid_first
+            or sum(row[3] for row in stored) != loader.cleared_first
         ):
             raise ImportRefused("Stored rows do not match the log, nothing published")
         db.execute(
             """
             INSERT INTO ps.history_datasets (tenant_id, dataset_id, version, source_kind,
-                source_sha256, rules_version, events, cases, counts, paid_first)
+                source_sha256, rules_version, events, cases, counts, cleared_first)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
@@ -167,7 +167,7 @@ def import_log(
                 events,
                 cases,
                 Jsonb(counts),
-                loader.paid_first,
+                loader.cleared_first,
             ),
         )
         return Imported(True, cases, events)

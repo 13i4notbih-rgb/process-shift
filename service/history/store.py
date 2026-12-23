@@ -48,7 +48,7 @@ class PostgresHistory:
     def dataset(self, tenant: Tenant, dataset_id: str) -> Stored:
         with transaction(self.pool, tenant) as db:
             row = db.execute(
-                f"SELECT version, counts, paid_first, {COLUMNS} FROM ps.history_datasets "
+                f"SELECT version, counts, cleared_first, {COLUMNS} FROM ps.history_datasets "
                 "WHERE tenant_id=%s AND dataset_id=%s",
                 (tenant, dataset_id),
             ).fetchone()
@@ -79,18 +79,18 @@ class PostgresHistory:
             rows = db.execute(
                 """
                 SELECT h, (SELECT count(*) FROM ps.history_cases
-                           WHERE tenant_id=%s AND dataset_id=%s AND paid_after_us > h * %s)
+                           WHERE tenant_id=%s AND dataset_id=%s AND cleared_after_us > h * %s)
                 FROM unnest(%s::bigint[]) AS h ORDER BY h
                 """,
                 (tenant, dataset_id, HOUR_US, list(hours)),
             ).fetchall()
         return [Reach(hours=h, reached=n) for h, n in rows]
 
-    def gaps(self, tenant, dataset_id, above_us, up_to_us, after, size, *, paid_first=False):
+    def gaps(self, tenant, dataset_id, above_us, up_to_us, after, size, *, cleared_first=False):
         clauses = ["tenant_id=%s", "dataset_id=%s", "gap_us > %s"]
         values: list = [tenant, dataset_id, above_us]
-        if paid_first:
-            clauses.append("paid_after_us IS NOT NULL")
+        if cleared_first:
+            clauses.append("cleared_after_us IS NOT NULL")
         if up_to_us is not None:
             clauses.append("gap_us <= %s")
             values.append(up_to_us)
@@ -110,14 +110,14 @@ class PostgresHistory:
         with transaction(self.pool, tenant) as db:
             row = db.execute(
                 """
-                SELECT state, reason, category, gap_us, paid_after_us, timeline FROM ps.history_cases
+                SELECT state, reason, category, gap_us, cleared_after_us, timeline FROM ps.history_cases
                 WHERE tenant_id=%s AND dataset_id=%s AND case_no=%s
                 """,
                 (tenant, dataset_id, case_no),
             ).fetchone()
         if not row:
             raise Fault(404, "NOT_FOUND")
-        state, reason, category, gap, paid_after, timeline = row
+        state, reason, category, gap, cleared_after, timeline = row
         events = [HistoryEvent(activity=name, utc=to_utc(at)) for name, at in timeline]
 
         def only(activity):
@@ -130,7 +130,7 @@ class PostgresHistory:
             reason=reason,
             category=category,
             gap_us=gap,
-            paid_before_receipt=paid_after is not None,
+            cleared_before_receipt=cleared_after is not None,
             invoice_utc=only("Record Invoice Receipt") if gap is not None else None,
             receipt_utc=only("Record Goods Receipt") if gap is not None else None,
             timeline=events,
