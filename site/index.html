@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>ProcessShift · Test a purchasing rule before you enforce it</title>
+  <meta name="description" content="What a stricter invoice rule would do to 251,734 real purchase order items. Interactive replay of the BPI Challenge 2019 log.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the replay</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M10 10v16M10 18h8l8-8M18 18l8 8" stroke="#fff" stroke-width="2.4" fill="none"/>
+          <g fill="#a5efce"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="26" r="3"/>
+            <circle cx="26" cy="10" r="3"/><circle cx="26" cy="26" r="3"/></g>
+        </svg>ProcessShift
+      </div>
+      <a class="repo" href="https://github.com/13i4notbih-rgb/process-shift">Source on GitHub</a>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>Enable JavaScript to use the replay. The findings below do not need it.</noscript>
+    <div id="replay"></div>
+    <section class="findings" aria-labelledby="findings">
+      <h2 id="findings">What the log says about a stricter rule</h2>
+      <ol>
+        <li><h3>A hard block would be blunt</h3>
+          <p>Requiring a goods receipt first would have stopped <b>13,883</b> items at registration. Only <b>14</b> of them were cleared before their receipt.</p></li>
+        <li><h3>Waiting does most of the work</h3>
+          <p><b>71.9%</b> of early items had a receipt within 72 hours and <b>93.5%</b> within 7 days.</p></li>
+        <li><h3>The exceptions stay visible</h3>
+          <p>All 14 had their payment block removed first. A check after 7 days would still have come before clearing in <b>13</b> cases.</p></li>
+      </ol>
+      <p>This page answers from a file with the 13,883 early items. The full version runs the same screen on
+        FastAPI and PostgreSQL with access control per company. <a href="https://github.com/13i4notbih-rgb/process-shift#readme">See how it works</a></p>
+    </section>
+  </main>
+</body>
+</html>

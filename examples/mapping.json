@@ -1,0 +1,20 @@
+{
+  "categories": {
+    "3-way match, invoice before GR": "GOODS",
+    "3-way match, invoice after GR": "GOODS",
+    "2-way match": "EXEMPT",
+    "Consignment": "EXEMPT"
+  },
+  "activities": {
+    "Create Purchase Order Item": "ORDER",
+    "Record Goods Receipt": "RECEIPT",
+    "Record Invoice Receipt": "INVOICE",
+    "Clear Invoice": "CLEAR",
+    "Cancel Invoice Receipt": "CANCEL",
+    "Cancel Goods Receipt": "CANCEL",
+    "Delete Purchase Order Item": "CANCEL",
+    "Record Subsequent Invoice": "CANCEL",
+    "Cancel Subsequent Invoice": "CANCEL",
+    "Vendor creates invoice": "OTHER"
+  }
+}

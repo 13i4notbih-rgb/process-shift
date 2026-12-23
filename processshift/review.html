@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ProcessShift · Invoice $bill</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#162e37;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+:root{--teal:#086854;--green:#def4eb;--muted:#516772;--line:#dce4e6}
+[hidden]{display:none!important}header{background:white;border-bottom:1px solid var(--line)}
+nav,main{width:min(1120px,93%);margin:auto}nav,.row,.brand,.buttons,summary{display:flex;align-items:center;gap:12px}
+nav{height:68px}nav,summary,.spread{justify-content:space-between}.brand{font-size:21px;font-weight:720;letter-spacing:-.7px}
+svg{display:block}.brand svg{border-radius:11px;background:var(--teal)}.brand span{margin-left:10px;padding-left:22px;border-left:1px solid var(--line);font-size:14px;font-weight:450;color:var(--muted);letter-spacing:0}
+main{padding:32px 0 42px}.over{letter-spacing:1.55px;font-size:11px;color:var(--teal);font-weight:750;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,39px);line-height:1.22;letter-spacing:-1.35px;margin:6px 0}
+h2{font-size:19px;letter-spacing:-.35px}h3{font-size:16px;line-height:1.45}
+p,.dim,small{color:var(--muted)}small{font-size:13px}b,strong{font-weight:650}code,.mono{font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.hero{margin-bottom:24px}.badge{display:inline-flex;align-items:center;font-size:13px;gap:8px;white-space:nowrap;padding:6px 12px;border-radius:20px;background:#fff0d6;color:#805000;font-weight:600}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.good{color:var(--teal);background:var(--green)}.bad{color:#993923;background:#fcece6}
+.layout{display:grid;grid-template-columns:1.77fr 1fr;gap:18px;align-items:start}
+.panel,details{min-width:0;background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 8px #18394a05}
+.panel{padding:24px}.panel>p{margin-top:7px}.route{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;margin:20px 0 12px}
+.doc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;background:#fbfcfd}
+.doc b{font-size:15px;display:block;margin:4px 0}.doc small{display:block}.doc code,.dim code{color:var(--muted)}
+.doc.active{border-color:#a6d9c9;background:#f2fbf8}.connector{border-top:2px solid #77ae9c;position:relative}
+.connector:after{content:"";position:absolute;right:-1px;top:-5px;border:4px solid transparent;border-left:6px solid #4d9d83}
+.checks{display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap;font-size:13px;color:var(--teal);margin:14px 0 20px}
+.checks span:before{content:"✓";font-weight:700;margin-right:5px}
+.diff{display:grid;grid-template-columns:minmax(0,1.3fr) .6fr 1.35fr;padding:12px 0;gap:8px;align-items:center;border-bottom:1px solid #eaf0f0}
+.diff.head{padding:9px 0;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.diff code:last-child{color:#03644e;font-weight:600}.panel,details,.hero,code{overflow-wrap:anywhere}
+.explain{display:block;margin:16px 0 0}.aside{border-top:4px solid var(--teal);padding-top:21px}
+.verdict{padding:15px;background:#f6f8f8;border-radius:11px;margin:16px 0;font-size:14px}
+.verdict .row+.row{margin-top:10px}.verdict b{color:#a44025}.verdict .yes{color:var(--teal)}
+button,a{font:inherit;cursor:pointer}button{border-radius:9px;border:1px solid #c9d6d7;color:#1b3c46;padding:11px 15px;font-weight:600;background:white;min-height:44px}
+button:hover{background:#f0f7f5;border-color:#789f93}button.primary{background:var(--teal);color:white;border-color:var(--teal);flex:1}
+button.primary:hover{background:#034e40}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #faad52;outline-offset:3px}
+.buttons{flex-wrap:wrap;margin:15px 0 12px}.buttons button{white-space:nowrap}.wide{width:100%;margin:12px 0 6px}
+#reply{padding:14px;border-radius:10px;margin-top:12px}.aside small{display:block;line-height:1.55}
+details{margin-top:18px;padding:0 24px}summary{cursor:pointer;list-style:none;padding:17px 0;flex-wrap:wrap;font-weight:650}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:21px;font-weight:400;margin-left:4px}
+details[open] summary:after{content:"−"}summary small{margin-left:auto;font-weight:500}details>div{border-top:1px solid var(--line);padding:16px 0 18px}
+details p{max-width:780px;font-size:14px}ol{list-style:none;padding:0;margin:12px 0}
+li{display:flex;gap:12px;align-items:baseline;padding:7px 0;font-size:14px}
+li time{font:12px ui-monospace,monospace;color:var(--muted);white-space:nowrap}
+a{color:var(--teal);font-weight:600;text-underline-offset:3px}footer{margin-top:20px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.brand span{display:none}.panel{padding:18px}}
+@media(max-width:540px){nav{height:60px}.brand{font-size:18px;gap:7px}.hero{align-items:flex-start;flex-direction:column}.route{grid-template-columns:1fr;gap:8px}.connector{display:none}.diff{grid-template-columns:1fr .5fr 1.15fr}.diff code{font-size:11px}.buttons button{flex:1}main{padding:20px 0}details{padding:0 16px}summary{gap:4px}summary small{margin:0}summary:after{margin-left:auto}nav small{font-size:11px}}
+</style></head>
+<body><header><nav><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><path d="M10 10v16M10 18h8l8-8M18 18l8 8" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#a5efce"><circle cx="10" cy="10" r="3.1"/><circle cx="10" cy="26" r="3.1"/><circle cx="26" cy="10" r="3.1"/><circle cx="26" cy="26" r="3.1"/></g></svg>ProcessShift<span>Correction review</span></div><small>Local mode</small></nav></header>
+<main><div class="row spread hero"><div><div class="over">$company · Purchasing</div>
+<h1>Invoice $bill</h1><p>$supplier &nbsp;·&nbsp; $item &nbsp;·&nbsp; $amount</p></div>
+<span id="status" class="badge">Waiting for decision</span></div>
+<div class="layout"><article class="panel">
+<h2>Link the receipt line to the invoice</h2>
+<p>The goods have arrived. The invoice names the order, but both receipt references are empty. One matching line was found.</p>
+<div class="route"><div class="doc"><small>Order</small><b>$order</b><small>Line <code>$po_line</code></small></div>
+<div class="connector"></div><div class="doc active"><small>Submitted receipt</small><b>$receipt</b><small>Line <code>$pr_line</code></small></div></div>
+<div class="checks"><span>Company</span><span>Supplier</span><span>Item</span><span>Order line</span></div>
+<div class="diff head"><span>Invoice field</span><span>Now</span><span>Proposed</span></div>
+<div class="diff"><code>purchase_receipt</code><span class="dim">Empty</span><code>$receipt</code></div>
+<div class="diff"><code>pr_detail</code><span class="dim">Empty</span><code>$pr_line</code></div>
+<small class="explain">Only these two fields change. Quantity, price and supplier stay the same.</small>
+</article><aside class="panel aside">
+<h2>Operator decision</h2><p>Registration requires a link to a submitted receipt.</p>
+<div class="verdict"><div class="row spread"><span id="before">Predicted before correction</span><b>Rejected</b></div>
+<div class="row spread"><span>Predicted after</span><b class="yes">Ready</b></div></div>
+<div id="controls" hidden><div class="buttons"><button id="accept" class="primary">Approve</button><button id="deny">Reject</button></div></div>
+<noscript><p>To decide, download this file and open it in a browser with JavaScript.</p></noscript>
+<div id="reply" hidden role="status"></div>
+<button id="copy" class="wide primary" hidden>Download corrected invoice JSON</button>
+<button id="download" class="wide" hidden>Download decision JSON</button>
+<small id="hint">The decision applies to this page only. Nothing is sent to an ERP and nothing is paid.</small>
+</aside></div>
+<details id="proof" hidden><summary>Completed ERPNext test <small id="labTitle"></small></summary><div>
+<p id="labInfo"></p><ol id="trail"></ol><a id="run" rel="noopener noreferrer" target="_blank">Open the GitHub Actions run ↗</a>
+</div></details>
+<details id="local"><summary>Local decision log <small>History of this proposal</small></summary><div>
+<ol id="actions"></ol><p id="storeInfo">Download the decision before closing the page. It is bound to this version of the documents. Import the file with the review command to record it in the ProcessShift ledger.</p>
+</div></details>
+<footer><span>ProcessShift &nbsp; / &nbsp; ATTACH_RECEIPT v1</span><span>Proposal version &nbsp; <code>$short</code></span></footer>
+</main>
+<script type="application/json" id="model">$data</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const model = JSON.parse(el("model").textContent);
+const names = {PROPOSED:"Proposal prepared",WRITE_REFUSED:"Write stopped until approval",APPROVED:"Correction approved",REJECTED:"Correction rejected",RESERVED:"Bill number reserved",DRAFT_VERIFIED:"One draft verified in the database",REPEAT_SKIPPED:"Retry created no new record",PREVIEW_EXPORTED:"Corrected copy saved",SOURCE_CHANGED:"Documents changed"};
+function eventLine(list, row) {
+  const li = document.createElement("li"), time = document.createElement("time");
+  time.textContent = row.utc.slice(11,19)+" UTC";
+  li.append(time, document.createTextNode(names[row.event] || row.event));
+  el(list).append(li);
+}
+if(model.proof) {
+  const proof = model.proof;
+  el("before").textContent = "ERPNext response before correction";
+  el("proof").hidden = false;
+  el("labTitle").textContent = "1 record · 0 duplicates";
+  el("labInfo").textContent = "ERPNext "+proof.version+" rejected the original invoice. A script simulated the approval. After the correction ERPNext saved draft "+proof.draft+". A retry over a new database connection found the same document. Your decision on this page does not affect the test result.";
+  el("run").href = "https://github.com/13i4notbih-rgb/process-shift/actions/runs/"+proof.run;
+  proof.events.forEach(row=>eventLine("trail",row));
+}
+let ticket;
+function finish(decision,actor,save) {
+  if(ticket) return;
+  const yes=decision==="approve";
+  ticket={id:model.id,decision,actor};
+  el("controls").hidden=true;
+  el("status").className="badge "+(yes?"good":"bad");
+  el("status").textContent=yes?"Approved":"Rejected";
+  el("reply").hidden=false;
+  el("reply").className=yes?"good":"bad";
+  el("reply").textContent=yes?"Both links verified. The corrected JSON copy is ready to download.":"Nothing changed. You can save the rejection for the ledger.";
+  el("copy").hidden=!yes;
+  if(save) {
+    eventLine("actions",{event:yes?"APPROVED":"REJECTED",utc:new Date().toISOString()});
+    el("download").hidden=false;
+    el("hint").textContent="Download the decision before closing the page. It is not sent to an ERP.";
+    el("local").open=true;
+  } else {
+    el("storeInfo").textContent="The decision is saved in the local ProcessShift ledger. This page sent nothing to an ERP.";
+  }
+}
+model.history.forEach(row=>eventLine("actions",row));
+const previous=model.history.find(r=>["APPROVED","REJECTED"].includes(r.event));
+if(previous) finish(previous.event==="APPROVED"?"approve":"reject",previous.actor,false);
+else {
+ el("controls").hidden=false;
+ el("accept").onclick=()=>finish("approve","offline-browser",true);
+ el("deny").onclick=()=>finish("reject","offline-browser",true);
+}
+function download(data,filename) {
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+el("download").onclick=()=>{if(ticket)download(ticket,"ProcessShift-decision.json")};
+el("copy").onclick=()=>{if(ticket && ticket.decision==="approve")download([model.after],"ProcessShift-corrected.json")};
+</script></body></html>

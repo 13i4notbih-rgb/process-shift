@@ -1,0 +1,155 @@
+[
+  {
+    "attempt": "A",
+    "required": true,
+    "scope": "standard_stock",
+    "order": {
+      "name": "PUR-ORD-2026-00001",
+      "line": "4mv0ptnq72",
+      "docstatus": 1,
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "item_code": "PS-BOLT"
+    },
+    "receipts": [
+      {
+        "name": "MAT-PRE-2026-00001",
+        "line": "4n2jii8eb8",
+        "docstatus": 1,
+        "company": "ProcessShift Lab",
+        "supplier": "PS Vendor",
+        "item_code": "PS-BOLT",
+        "purchase_order": "PUR-ORD-2026-00001",
+        "purchase_order_item": "4mv0ptnq72"
+      }
+    ],
+    "invoice": {
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "bill": "PS-A",
+      "item_code": "PS-BOLT",
+      "purchase_order": "PUR-ORD-2026-00001",
+      "po_detail": "4mv0ptnq72",
+      "purchase_receipt": "MAT-PRE-2026-00001",
+      "pr_detail": "4n2jii8eb8"
+    }
+  },
+  {
+    "attempt": "B1",
+    "required": true,
+    "scope": "standard_stock",
+    "order": {
+      "name": "PUR-ORD-2026-00002",
+      "line": "4n5lq0p80g",
+      "docstatus": 1,
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "item_code": "PS-BOLT"
+    },
+    "receipts": [],
+    "invoice": {
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "bill": "PS-B",
+      "item_code": "PS-BOLT",
+      "purchase_order": "PUR-ORD-2026-00002",
+      "po_detail": "4n5lq0p80g",
+      "purchase_receipt": null,
+      "pr_detail": null
+    }
+  },
+  {
+    "attempt": "B2",
+    "required": true,
+    "scope": "standard_stock",
+    "order": {
+      "name": "PUR-ORD-2026-00002",
+      "line": "4n5lq0p80g",
+      "docstatus": 1,
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "item_code": "PS-BOLT"
+    },
+    "receipts": [
+      {
+        "name": "MAT-PRE-2026-00002",
+        "line": "4n5ttgabas",
+        "docstatus": 1,
+        "company": "ProcessShift Lab",
+        "supplier": "PS Vendor",
+        "item_code": "PS-BOLT",
+        "purchase_order": "PUR-ORD-2026-00002",
+        "purchase_order_item": "4n5lq0p80g"
+      }
+    ],
+    "invoice": {
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "bill": "PS-B",
+      "item_code": "PS-BOLT",
+      "purchase_order": "PUR-ORD-2026-00002",
+      "po_detail": "4n5lq0p80g",
+      "purchase_receipt": "MAT-PRE-2026-00002",
+      "pr_detail": "4n5ttgabas"
+    }
+  },
+  {
+    "attempt": "C",
+    "required": true,
+    "scope": "standard_stock",
+    "order": {
+      "name": "PUR-ORD-2026-00003",
+      "line": "4n78b47sf5",
+      "docstatus": 1,
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "item_code": "PS-BOLT"
+    },
+    "receipts": [
+      {
+        "name": "MAT-PRE-2026-00003",
+        "line": "4n7l419f92",
+        "docstatus": 1,
+        "company": "ProcessShift Lab",
+        "supplier": "PS Vendor",
+        "item_code": "PS-BOLT",
+        "purchase_order": "PUR-ORD-2026-00003",
+        "purchase_order_item": "4n78b47sf5"
+      }
+    ],
+    "invoice": {
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "bill": "PS-C",
+      "item_code": "PS-BOLT",
+      "purchase_order": "PUR-ORD-2026-00003",
+      "po_detail": "4n78b47sf5",
+      "purchase_receipt": null,
+      "pr_detail": null
+    }
+  },
+  {
+    "attempt": "D",
+    "required": false,
+    "scope": "standard_stock",
+    "order": {
+      "name": "PUR-ORD-2026-00004",
+      "line": "4n9p1s95fc",
+      "docstatus": 1,
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "item_code": "PS-BOLT"
+    },
+    "receipts": [],
+    "invoice": {
+      "company": "ProcessShift Lab",
+      "supplier": "PS Vendor",
+      "bill": "PS-D",
+      "item_code": "PS-BOLT",
+      "purchase_order": "PUR-ORD-2026-00004",
+      "po_detail": "4n9p1s95fc",
+      "purchase_receipt": null,
+      "pr_detail": null
+    }
+  }
+]

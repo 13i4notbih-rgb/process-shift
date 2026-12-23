@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ProcessShift</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="history.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19h16l3-8H6z"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 14v3"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to simulator</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M10 10v16M10 18h8l8-8M18 18l8 8" stroke="#fff" stroke-width="2.4" fill="none"/>
+          <g fill="#a5efce"><circle cx="10" cy="10" r="3"/><circle cx="10" cy="26" r="3"/>
+            <circle cx="26" cy="10" r="3"/><circle cx="26" cy="26" r="3"/></g>
+        </svg>ProcessShift
+      </div>
+      <nav id="views" aria-label="Views" hidden>
+        <button data-view="simulation" aria-pressed="true">Rule simulation</button>
+        <button data-view="history" aria-pressed="false">Historical replay</button>
+      </nav>
+      <span class="local">Local demo</span>
+      <button id="switch-user" class="quiet" hidden><svg aria-hidden="true"><use href="#exit"/></svg>Switch user</button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>Enable JavaScript to connect to the local demo.</noscript>
+    <form id="login" class="panel" autocomplete="off">
+      <p class="eyebrow">Purchasing simulator</p>
+      <h1>Connect to ProcessShift</h1>
+      <p>Use a temporary token from the <code>tokens.env</code> file shown at startup to test the receipt-first rule or open a saved run.</p>
+      <label for="token">Temporary token</label>
+      <input id="token" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" required aria-describedby="privacy">
+      <p id="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Kept in this tab’s memory until you switch users or leave.</p>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="primary" id="connect" disabled>Connect<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </form>
+
+    <div id="workspace" hidden>
+      <div class="heading">
+        <div>
+          <div class="source">
+            <svg aria-hidden="true"><use href="#database"/></svg>
+            <span id="dataset-name"></span><span id="version"></span>
+          </div>
+          <h1 tabindex="-1" id="question">Which invoices would be blocked?</h1>
+        </div>
+        <div class="actions">
+          <button id="open-run"><svg aria-hidden="true"><use href="#folder"/></svg>Open run</button>
+          <button id="new-run" class="primary" hidden><svg aria-hidden="true"><use href="#add"/></svg>New run</button>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert"></p>
+      <section id="setup" class="panel" aria-labelledby="setup-title">
+        <h2 id="setup-title">Receipt-first rule</h2>
+        <p>What if invoices could only be registered after the goods receipt was recorded?</p>
+        <form id="command">
+          <div class="fields">
+            <label>Dataset<select id="dataset" required></select></label>
+            <label>Purchase item<select id="case-filter"><option value="">All items</option></select></label>
+          </div>
+          <label class="confirmation"><input type="checkbox" id="confirm" required><span id="confirmation"></span></label>
+          <div class="actions">
+            <button type="submit" class="primary" id="start" disabled>Run simulation<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="primary" id="retry-run" hidden>Retry request</button>
+            <span id="submission" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section id="run" hidden aria-labelledby="question">
+        <div class="run-meta">
+          <strong id="status" role="status"></strong>
+          <div class="identifier">
+            <span>Run ID</span><code id="run-id"></code>
+            <button class="quiet" id="copy-id" aria-label="Copy run ID" title="Copy run ID">
+              <svg aria-hidden="true"><use href="#copy"/></svg>
+            </button>
+          </div>
+          <span id="copied" role="status"></span>
+        </div>
+        <div class="panel" id="progress">
+          <p id="message" role="status"></p>
+          <button id="pause">Pause polling</button>
+          <button id="retry-status" hidden>Retry status</button>
+        </div>
+
+        <div id="results" hidden>
+          <section class="summary panel" aria-label="Policy impact">
+            <div class="impact">
+              <div id="rate">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="44"/>
+                  <circle id="arc" cx="50" cy="50" r="44" pathLength="100" transform="rotate(-90 50 50)"/>
+                </svg>
+                <strong id="fraction"></strong>
+              </div>
+              <div>
+                <h2>Blocked by the rule</h2>
+                <p id="denominator"></p>
+                <p id="basis"></p>
+              </div>
+            </div>
+            <div class="distribution">
+              <div class="split">
+                <h2 id="total"></h2>
+                <p id="events"></p>
+              </div>
+              <svg id="chart" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <ul id="legend"></ul>
+            </div>
+          </section>
+
+          <div class="toolbar">
+            <div id="filters" tabindex="-1" role="group" aria-label="Filter decisions"></div>
+            <div class="export">
+              <span id="export-scope"></span>
+              <button id="export" aria-describedby="export-scope"><svg aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+            </div>
+          </div>
+          <p id="export-message" role="status"></p>
+
+          <div class="explorer">
+            <section id="decisions" class="panel" aria-label="Purchase items">
+              <div class="columns" aria-hidden="true"><span>Item</span><span>Decision</span><span>Reason</span></div>
+              <p id="page-message" role="status"></p>
+              <ul id="cases"></ul>
+              <div class="pagination split">
+                <span id="page" role="status"></span>
+                <div class="actions">
+                  <button id="previous"><svg aria-hidden="true"><use href="#left"/></svg>Previous</button>
+                  <button id="next">Next<svg aria-hidden="true"><use href="#right"/></svg></button>
+                  <button id="retry-page" hidden>Retry page</button>
+                </div>
+              </div>
+            </section>
+            <article id="detail" class="panel" aria-labelledby="item">
+              <div class="split">
+                <h2 id="item" tabindex="-1">Item details</h2>
+                <span id="decision"></span>
+              </div>
+              <p id="explanation" role="status"></p>
+              <code id="reason"></code>
+              <button id="retry-detail" hidden>Retry details</button>
+              <div id="evidence" hidden>
+                <div class="split">
+                  <h3>Event timeline</h3>
+                  <span class="utc"><svg aria-hidden="true"><use href="#clock"/></svg>UTC</span>
+                </div>
+                <ol id="timeline"></ol>
+              </div>
+              <a class="back" href="#filters">Back to items</a>
+            </article>
+          </div>
+        </div>
+
+        <details id="audit" class="panel" hidden>
+          <summary><svg aria-hidden="true"><use href="#history"/></svg>Run history<span>UTC</span><svg aria-hidden="true"><use href="#right"/></svg></summary>
+          <p id="audit-message" role="status"></p>
+          <button id="retry-audit" hidden>Retry history</button>
+          <ol id="entries"></ol>
+        </details>
+      </section>
+      <footer>Training data only. Intervals compare recorded events. This simulation makes no changes in your ERP.</footer>
+    </div>
+    <div id="replay" hidden></div>
+  </main>
+
+  <dialog id="existing" aria-labelledby="open-title">
+    <form id="lookup" autocomplete="off">
+      <h2 id="open-title">Open an existing run</h2>
+      <p>View a saved calculation without starting another one.</p>
+      <label for="existing-id">Run ID</label>
+      <input id="existing-id" required autocomplete="off" spellcheck="false" autocapitalize="off" autofocus
+             pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+             title="Enter the full run ID including hyphens.">
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button id="open" class="primary">Open run</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

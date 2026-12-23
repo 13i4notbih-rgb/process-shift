@@ -1,0 +1,111 @@
+{
+  "run": 49551805816,
+  "commit": "4b107cc275528415bd0991b68c146aa7908db2e4",
+  "versions": {
+    "erpnext": "16.63.0",
+    "frappe": "16.65.0"
+  },
+  "images": [
+    "frappe/erpnext@sha256:1260b1d256e8d5c4cfc0b48259092b231bf76fd31e08d1dfb93b99a961a795aa",
+    "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+    "redis@sha256:3f9c6e23ed6bea3b41d0ef709fc164c1a0b7c00d5a21a60e0e9c33ada5496881"
+  ],
+  "inputs_sha256": "da2e1ff83b8a20a832bf87d20592be8e2fd69131ea28c5d425e9f0c609964b1b",
+  "predictions": [
+    {
+      "attempt": "A",
+      "presence": "READY",
+      "state": "READY",
+      "reason": "LINK_VERIFIED"
+    },
+    {
+      "attempt": "B1",
+      "presence": "BLOCK",
+      "state": "BLOCK",
+      "reason": "RECEIPT_PENDING"
+    },
+    {
+      "attempt": "B2",
+      "presence": "READY",
+      "state": "READY",
+      "reason": "LINK_VERIFIED"
+    },
+    {
+      "attempt": "C",
+      "presence": "READY",
+      "state": "BLOCK",
+      "reason": "LINK_MISSING"
+    },
+    {
+      "attempt": "D",
+      "presence": "READY",
+      "state": "READY",
+      "reason": "RECEIPT_OPTIONAL"
+    }
+  ],
+  "attempts": [
+    {
+      "case": "A",
+      "required": "Yes",
+      "order": "PUR-ORD-2026-00001",
+      "receipt": "MAT-PRE-2026-00001",
+      "input_link": true,
+      "bill": "PS-A",
+      "expected": "DRAFT",
+      "actual": "DRAFT",
+      "invoice": "ACC-PINV-2026-00001",
+      "drafts": 1,
+      "total_eur": 50
+    },
+    {
+      "case": "B1",
+      "required": "Yes",
+      "order": "PUR-ORD-2026-00002",
+      "receipt": null,
+      "input_link": false,
+      "bill": "PS-B",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "reason": "PurchaseInvoice.pr_required",
+      "drafts": 0
+    },
+    {
+      "case": "B2",
+      "required": "Yes",
+      "order": "PUR-ORD-2026-00002",
+      "receipt": "MAT-PRE-2026-00002",
+      "input_link": true,
+      "bill": "PS-B",
+      "expected": "DRAFT",
+      "actual": "DRAFT",
+      "invoice": "ACC-PINV-2026-00002",
+      "drafts": 1,
+      "total_eur": 50
+    },
+    {
+      "case": "C",
+      "required": "Yes",
+      "order": "PUR-ORD-2026-00003",
+      "receipt": "MAT-PRE-2026-00003",
+      "input_link": false,
+      "bill": "PS-C",
+      "expected": "BLOCK",
+      "actual": "BLOCK",
+      "reason": "PurchaseInvoice.pr_required",
+      "drafts": 0
+    },
+    {
+      "case": "D",
+      "required": "No",
+      "order": "PUR-ORD-2026-00004",
+      "receipt": null,
+      "input_link": false,
+      "bill": "PS-D",
+      "expected": "DRAFT",
+      "actual": "DRAFT",
+      "invoice": "ACC-PINV-2026-00003",
+      "drafts": 1,
+      "total_eur": 50
+    }
+  ]
+}

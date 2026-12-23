@@ -1,0 +1,97 @@
+# Run manually or push lab changes to a lab/* branch. No public ports or production access.
+name: ProcessShift ERPNext
+'on':
+  workflow_dispatch:
+  push:
+    branches: ['lab/**']
+    paths: ['lab/**', 'processshift/links.py', 'processshift/repair.py', '.github/workflows/erpnext-lab.yml']
+
+permissions:
+  contents: read
+concurrency:
+  group: processshift-erpnext
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Receipt policy on a fresh ERPNext site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ERP_IMAGE: frappe/erpnext:v16.63.0@sha256:1260b1d256e8d5c4cfc0b48259092b231bf76fd31e08d1dfb93b99a961a795aa
+      DB_IMAGE: mariadb:11.8@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+      CACHE_IMAGE: redis:6.2-alpine@sha256:3f9c6e23ed6bea3b41d0ef709fc164c1a0b7c00d5a21a60e0e9c33ada5496881
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Start an isolated database, cache and ERP runtime
+        run: |
+          set -euo pipefail
+          echo '## ProcessShift · ERPNext purchase invoices' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Synthetic data only · drafts only · no payments' >> "$GITHUB_STEP_SUMMARY"
+          df -h /
+          : > "$RUNNER_TEMP/ps-images.txt"
+          for image in "$ERP_IMAGE" "$DB_IMAGE" "$CACHE_IMAGE"; do
+            docker pull --quiet "$image"
+            docker image inspect --format '{{index .RepoDigests 0}}' "$image" | tee -a "$RUNNER_TEMP/ps-images.txt"
+          done
+          docker network create --internal ps-net
+          export MARIADB_ROOT_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$MARIADB_ROOT_PASSWORD"
+          docker run -d --name ps-db --network ps-net -e MARIADB_ROOT_PASSWORD \
+            "$DB_IMAGE" --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci \
+            --skip-character-set-client-handshake --innodb-snapshot-isolation=OFF
+          docker run -d --name ps-cache --network ps-net "$CACHE_IMAGE"
+          docker run -d --name ps-queue --network ps-net "$CACHE_IMAGE"
+          docker run -d --name ps-erp --network ps-net -e MARIADB_ROOT_PASSWORD \
+            --workdir /home/frappe/frappe-bench --entrypoint /bin/bash "$ERP_IMAGE" -c 'exec sleep infinity'
+          for attempt in {1..60}; do
+            if docker exec ps-db healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec ps-db healthcheck.sh --connect --innodb_initialized
+          for name in ps-cache ps-queue; do
+            docker exec "$name" redis-cli ping | grep -q PONG
+          done
+
+      - name: Install ERPNext on a new temporary site
+        run: |
+          set -euo pipefail
+          export LAB_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$LAB_PASSWORD"
+          docker exec -i -e LAB_PASSWORD ps-erp bash -se <<'INSIDE'
+          set -euo pipefail
+          ls -1 apps > sites/apps.txt
+          bench set-config -g db_host ps-db
+          bench set-config -gp db_port 3306
+          bench set-config -g redis_cache redis://ps-cache:6379
+          bench set-config -g redis_queue redis://ps-queue:6379
+          bench set-config -g redis_socketio redis://ps-queue:6379
+          bench set-config -gp socketio_port 9000
+          bench set-config -gp mute_emails 1
+          bench new-site --mariadb-user-host-login-scope='%' --admin-password="$LAB_PASSWORD" \
+            --db-root-username=root --db-root-password="$MARIADB_ROOT_PASSWORD" \
+            --install-app erpnext --set-default ps-test.localhost
+          bench --site ps-test.localhost list-apps
+          INSIDE
+
+      - name: Run five invoice checks, repair C and replay it
+        run: |
+          set -euo pipefail
+          docker cp processshift ps-erp:/tmp/processshift
+          docker cp lab ps-erp:/tmp/lab
+          docker exec -i -e PS_REVIEW_MODE=fixture -e PYTHONPATH=/tmp ps-erp ./env/bin/python -u - < lab/experiment.py | tee "$RUNNER_TEMP/ps.log"
+
+      - name: Compare predictions with ERP responses and release the lab
+        if: always()
+        run: |
+          set -euo pipefail
+          trap 'docker rm -fv ps-erp ps-db ps-cache ps-queue >/dev/null 2>&1 || true
+                docker network rm ps-net >/dev/null 2>&1 || true' EXIT
+          python3 -B -m lab.verify

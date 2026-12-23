@@ -1,0 +1,46 @@
+{
+  "chromium": "160.0.8195.19",
+  "node": "v24.11.0",
+  "axe": "4.14.1",
+  "playwright": "1.66.0",
+  "run_id": "0f8ec070-ac36-48d2-b0bb-1a75e93fd9dc",
+  "b": {
+    "item": "B",
+    "invoice": "2025-02-02T10:00:00.000Z",
+    "receipt": "2025-02-05T10:00:00.000Z",
+    "hours": 72
+  },
+  "audit": [
+    "RUN_CREATED",
+    "JOB_CLAIMED",
+    "ATTEMPT_FAILED",
+    "RETRY_SCHEDULED",
+    "JOB_CLAIMED",
+    "RUN_SUCCEEDED"
+  ],
+  "j": {
+    "item": "J",
+    "invoice": "2025-05-06T09:30:00.000Z",
+    "receipt": "2025-05-06T12:00:00.000Z",
+    "hours": 2.5
+  },
+  "export_all": 10,
+  "export_block": 2,
+  "empty_denominator_run_id": "735768ef-c045-454f-a343-0ae3cbb1415e",
+  "export_empty": 0,
+  "viewer_create": 403,
+  "foreign_and_missing": [
+    404,
+    404
+  ],
+  "acknowledgement": "202 dropped, identical retry 200",
+  "accessibility_scans": [
+    "login",
+    "setup",
+    "desktop",
+    "mobile",
+    "empty"
+  ],
+  "violations": 0,
+  "postgres": "16.2"
+}

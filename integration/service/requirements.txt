@@ -1,0 +1,8 @@
+-r ../../service/requirements.txt
+certifi==2026.11.20
+fasteners==0.20
+httpcore==1.0.9
+httpx==0.29.0
+pgserver==0.1.4 ; sys_platform == "darwin" or (sys_platform == "linux" and platform_machine == "x86_64")
+platformdirs==4.15.1
+psutil==7.2.2

@@ -1,0 +1,137 @@
+ProcessShift backend v1 / 2026-12-15 / macOS ARM64
+Clean git archive. Selected command output and elapsed seconds.
+The offline fixture runs first. The live checks below run the same file with --port.
+
+revision 35e990e9e4c7aa0fc10b7b6963aa05e142d55b84
+
+$ python3 -V    [0.01 s, exit 0]
+Python 3.12.13
+
+$ node --version    [0.01 s, exit 0]
+v24.11.0
+
+$ python3 -B plan/backend-v1/check.py    [0.04 s, exit 0]
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+
+$ python3 -B integration/service/stand.py start    [13.36 s, exit 0]
+PASS install pinned dependencies (10.01s)
+PASS python -B -m pip --isolated --disable-pip-version-check --no-input check (0.12s)
+Ready at http://127.0.0.1:8000/ready
+
+$ python3 -B integration/service/stand.py check    [0.38 s, exit 0]
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+PASS access, 10 concurrent requests, stable retry, conflict, tenant isolation
+PASS both company results and audit histories
+PASS python3 -B plan/backend-v1/check.py --port 8000 (0.35s)
+
+$ python3 -B integration/service/stand.py test    [25.19 s, exit 0]
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+PASS python3 -B plan/backend-v1/check.py (0.04s)
+Python 3.12.13 FastAPI 0.168.1 Pydantic 2.14.4 psycopg 3.3.10 uvicorn 0.57.0
+PASS application versions (0.17s)
+postgres (PostgreSQL) 16.2
+PASS PostgreSQL binary (0.08s)
+Ran 8 tests in 0.145s
+OK
+PASS python -B -m unittest discover -s service/api/tests -v (0.30s)
+Ran 8 tests in 0.013s
+OK
+PASS python -B -m unittest discover -s service/worker/tests -v (0.10s)
+Ran 11 tests in 1.632s
+OK
+PASS python -B -m unittest discover -s service/storage/tests -v (1.75s)
+PASS access, 10 concurrent requests, stable retry, conflict, tenant isolation
+PASS both company results and audit histories
+PASS SIGKILL during CSV read, renewed lease, generation 1 -> 2, stale writes rejected, 1/10/1
+PASS missing migrations and stopped DB returned 503, recovered queued and new runs
+PASS one job per company with the same key. A aac5627e-aa90-48d5-9fad-cfa799a278b9 / B d45bc583-246d-4d2d-a439-1192a2a6e8dc
+PASS invoices registered before receipt: B 72h, J 2.5h. BLOCK 2/4 decidable, REVIEW 5, EXCLUDED 1
+PASS transient failure stopped at 3 attempts, changed hash and bad CSV stopped at 1
+PASS successful retry kept the original run ID and audit request ID
+Ran 7 tests in 22.530s
+OK
+PASS supervisor replaced killed worker, restarted same DB, retained audit and cleaned up
+PASS python -B -m unittest discover -s integration/service -v (22.72s)
+All backend suites passed in 25.16s
+
+$ python3 -B integration/service/stand.py check    [0.37 s, exit 0]
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+PASS access, 10 concurrent requests, stable retry, conflict, tenant isolation
+PASS both company results and audit histories
+PASS python3 -B plan/backend-v1/check.py --port 8000 (0.34s)
+
+$ python3 -B integration/service/stand.py stop    [0.45 s, exit 0]
+Stopped this stand and removed its temporary database and credentials
+
+$ python3 -B -m unittest discover -v    [1.03 s, exit 0]
+Ran 98 tests in 0.953s
+OK
+
+$ python3 -B -m processshift.demo    [0.04 s, exit 0]
+
+$ node tests/demo-ui.cjs    [0.10 s, exit 0]
+PASS both policy views and all five filters
+PASS approve → demo export → isolated review import
+PASS reject → demo export → isolated review import
+
+$ python3 -B -m starter    [0.03 s, exit 0]
+
+$ python3 -B bpi_replay.py --self-test    [0.04 s, exit 0]
+
+$ python3 -B -m processshift    [0.03 s, exit 0]
+
+$ python3 -B -m processshift.review    [0.04 s, exit 0]
+
+$ node tests/review-ui.cjs    [0.10 s, exit 0]
+PASS approve → JSON export → CLI import → saved review
+PASS reject → JSON export → CLI import → saved review
+
+Individual backend test results (unittest -v)
+ok  test_ambiguous_and_invalid_json (test_http.Http.test_ambiguous_and_invalid_json)
+ok  test_authentication (test_http.Http.test_authentication)
+ok  test_create_and_equivalent_retry (test_http.Http.test_create_and_equivalent_retry)
+ok  test_health_and_unavailability (test_http.Http.test_health_and_unavailability)
+ok  test_openapi_and_registry (test_http.Http.test_openapi_and_registry)
+ok  test_reject_bad_commands_before_storage (test_http.Http.test_reject_bad_commands_before_storage)
+ok  test_signed_pages (test_http.Http.test_signed_pages)
+ok  test_visibility_and_unpublished_states (test_http.Http.test_visibility_and_unpublished_states)
+ok  test_actual_hash_and_malformed_sources (test_worker.Worker.test_actual_hash_and_malformed_sources)
+ok  test_controlled_heartbeat_through_more_than_one_lease (test_worker.Worker.test_controlled_heartbeat_through_more_than_one_lease)
+ok  test_idle_without_work (test_worker.Worker.test_idle_without_work)
+ok  test_lost_lease_suppresses_results_and_errors (test_worker.Worker.test_lost_lease_suppresses_results_and_errors)
+ok  test_source_change_between_full_and_filtered_read (test_worker.Worker.test_source_change_between_full_and_filtered_read)
+ok  test_transient_io_failure (test_worker.Worker.test_transient_io_failure)
+ok  test_uncertain_publication_never_attempts_failure (test_worker.Worker.test_uncertain_publication_never_attempts_failure)
+ok  test_whole_and_filtered_snapshots (test_worker.Worker.test_whole_and_filtered_snapshots)
+ok  test_atomic_publication_and_rejection_of_wrong_owner_generation_tenant (test_postgres.Storage.test_atomic_publication_and_rejection_of_wrong_owner_generation_tenant)
+ok  test_concurrent_idempotency_and_conflict (test_postgres.Storage.test_concurrent_idempotency_and_conflict)
+ok  test_creation_rolls_back_if_audit_write_fails (test_postgres.Storage.test_creation_rolls_back_if_audit_write_fails)
+ok  test_expiry_uses_database_clock_and_exhausts_three_crashes (test_postgres.Storage.test_expiry_uses_database_clock_and_exhausts_three_crashes)
+ok  test_inconsistent_internal_summaries_do_not_publish (test_postgres.Storage.test_inconsistent_internal_summaries_do_not_publish)
+ok  test_lease_expiring_during_final_audit_rolls_back_writes (test_postgres.Storage.test_lease_expiring_during_final_audit_rolls_back_writes)
+ok  test_migrations_check_role_history_and_checksums (test_postgres.Storage.test_migrations_check_role_history_and_checksums)
+ok  test_reclaimed_job_rejects_old_owner_and_concurrent_duplicate_publications (test_postgres.Storage.test_reclaimed_job_rejects_old_owner_and_concurrent_duplicate_publications)
+ok  test_skip_locked_and_concurrent_claims (test_postgres.Storage.test_skip_locked_and_concurrent_claims)
+ok  test_tenant_context_commit_rollback_and_missing_context (test_postgres.Storage.test_tenant_context_commit_rollback_and_missing_context)
+ok  test_worker_grants_and_api_grants (test_postgres.Storage.test_worker_grants_and_api_grants)
+ok  test_filters_timelines_and_pagination (test_live.Live.test_filters_timelines_and_pagination)
+ok  test_kill_takeover_and_stale_writes (test_live.Live.test_kill_takeover_and_stale_writes)
+ok  test_migrations_database_outage_restart_and_retry (test_live.Live.test_migrations_database_outage_restart_and_retry)
+ok  test_oracle_and_persisted_cardinality (test_live.Live.test_oracle_and_persisted_cardinality)
+ok  test_retry_limit_and_invalid_snapshots (test_live.Live.test_retry_limit_and_invalid_snapshots)
+ok  test_transient_failure_then_success_keeps_the_request_identity (test_live.Live.test_transient_failure_then_success_keeps_the_request_identity)
+ok  test_worker_and_database_replacement_preserve_published_run (test_supervisor.Supervisor.test_worker_and_database_replacement_preserve_published_run)
+
+Linux ARM64 / Docker 27.5.1 / no external network / 15.23 s total
+Preloaded linux/arm64 images verified by digest. Local wheel index on guest loopback.
+$ DOCKER_BUILDKIT=0 docker build --network host --build-arg PYTHON_IMAGE=python:3.12.13-slim-bookworm --build-arg PIP_NO_INDEX=1 --build-arg PIP_FIND_LINKS=http://127.0.0.1:8833 --tag processshift:v1 -f service/Dockerfile .
+Successfully built dcd0e4e80939
+Successfully tagged processshift:v1
+10001 2 events=31 duplicates=1 cases=10 counts=Counts(PASS=2, BLOCK=2, REVIEW=5, EXCLUDED=1) decidable=4 blocked_fraction=0.5
+$ sh integration/service/image-check.sh processshift:v1 postgres:16-alpine
+PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+PASS access, 10 concurrent requests, stable retry, conflict, tenant isolation
+PASS both company results and audit histories
+PASS removed all guest containers
+Guest result 0

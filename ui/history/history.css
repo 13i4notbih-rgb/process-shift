@@ -1,0 +1,103 @@
+/* Historical replay. Loaded after styles.css and built from the same tokens. */
+#views { display: flex; gap: 4px; margin-left: 20px }
+#views button, #h-views button { background: transparent; border-color: transparent; color: #415a61 }
+#views button:hover, #h-views button:hover { color: var(--teal); background: var(--mint) }
+#views button[aria-pressed=true] { color: var(--teal); background: var(--mint) }
+#replay .heading > div { max-width: 780px }
+.dataset-label { font-size: .8125rem; color: var(--teal) }
+#h-dataset { width: auto; max-width: 100%; margin: 6px 0 18px; font-size: .9375rem }
+#h-dataset:disabled { opacity: 1; background: white }
+.lead { margin-top: 8px; max-width: 68ch }
+
+.h-answer { display: grid; grid-template-columns: minmax(290px, 32%) 1fr; margin-top: 18px; overflow: hidden }
+.h-impact { grid-row: 1 / 3; background: var(--deep); color: white; padding: 32px 28px; display: flex; flex-direction: column; justify-content: center }
+.h-impact h2 { font-size: 1.0625rem; letter-spacing: 0; color: #9eefcc }
+#h-queue { color: white; font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 700; letter-spacing: -.05em; line-height: 1.1; margin: 6px 0 }
+#h-of { color: #e3f3ef; font-size: 1.0625rem }
+#h-received, #h-reach { color: #cfebe4; font-size: .9375rem; margin-top: 16px }
+#h-reach { padding-top: 14px; border-top: 1px solid #2b605b }
+.h-answer figure { margin: 0; padding: 22px 26px 6px; min-width: 0 }
+.h-answer figcaption { font-size: .9375rem; font-weight: 600 }
+#h-chart { position: relative; margin-top: 10px; min-height: 190px }
+#h-chart svg { display: block; max-width: 100%; touch-action: pan-y }
+#h-chart text { font-size: 12px; fill: var(--muted) }
+#h-chart .grid { stroke: #e6edec }
+#h-chart .area { fill: #0069551a }
+#h-chart .line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round }
+#h-chart .drop { stroke: var(--teal); stroke-dasharray: 3 4 }
+#h-chart .cross { stroke: #8aa3a1; pointer-events: none }
+#h-chart circle { fill: var(--teal); stroke: white; stroke-width: 2 }
+#h-chart circle.on { fill: var(--deep) }
+.tip { position: absolute; top: 4px; background: var(--ink); color: white; font-size: .8125rem; padding: 6px 10px; border-radius: 7px; pointer-events: none; white-space: nowrap }
+#h-windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 26px 24px }
+#h-windows button { flex-direction: column; gap: 0; padding: 9px 6px; font-weight: 400; color: var(--muted) }
+#h-windows b { font-size: 1.1875rem; color: var(--ink) }
+#h-windows [aria-pressed=true] { background: var(--mint); border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); color: var(--teal) }
+
+.h-sources { margin-top: 20px; padding: 22px 28px }
+#h-origin { font-size: .875rem }
+#h-bar { display: flex; gap: 2px; height: 14px; border-radius: 5px; overflow: hidden; margin: 16px 0 14px }
+#h-bar span { display: block !important; background: var(--mark); min-width: 4px; flex-basis: 0 }
+#h-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: .875rem }
+#h-legend li { display: flex; align-items: center; gap: 7px; color: var(--muted) }
+#h-legend li::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--mark) }
+#h-legend b { color: var(--ink); font-size: 1rem }
+#h-rate { margin-top: 12px; font-size: .9375rem }
+
+#h-views { display: flex; flex-wrap: wrap; gap: 4px; margin: 28px 0 0 }
+#h-views b { font-size: .8125rem; background: white; color: var(--ink); border-radius: 20px; padding: 1px 9px; border: 1px solid var(--line) }
+#h-views [aria-pressed=true] { color: white; background: var(--teal) }
+#h-view-note { font-size: .875rem; margin: 8px 0 14px 4px }
+#replay .explorer { grid-template-columns: 1fr 1.35fr }
+#replay .columns, #h-items button { grid-template-columns: 1fr 1.3fr; padding-inline: 24px }
+#h-items button {
+  display: grid; align-items: center; gap: 8px; border: none; border-radius: 0; width: 100%;
+  min-height: 52px; text-align: left; font-weight: 400;
+}
+#h-items li, #h-timeline li + li { border-top: 1px solid var(--line) }
+#h-items button:focus-visible { outline-offset: -3px }
+#h-items [aria-pressed=true] { background: var(--mint); box-shadow: inset 4px 0 var(--teal) }
+#h-items strong { font: 600 .9375rem var(--mono) }
+#h-page-message:not(:empty) { padding: 36px 24px; text-align: center }
+#h-detail { padding: 22px 26px 14px }
+#h-explanation { color: var(--ink); margin: 8px 0 0 }
+#h-explanation strong { color: var(--teal) }
+#h-scale { margin: 24px 0 26px }
+.track { position: relative; height: 6px; border-radius: 3px; background: #edb3a7; margin: 8px 8px 22px }
+.track span { display: block !important; height: 100%; background: #7cc4ae; border-radius: 3px 0 0 3px }
+.track i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 1px var(--line) }
+.track .invoice, dl .invoice dt::before { background: #d85842 }
+.track .check, dl .check dt::before { background: var(--ink); border-radius: 3px }
+.track .receipt, dl .receipt dt::before { background: #14866b }
+#h-scale dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 }
+#h-scale dt { font-size: .8125rem; color: var(--muted); display: flex; align-items: center; gap: 6px }
+#h-scale dt::before { content: ""; width: 9px; height: 9px; border-radius: 50% }
+#h-scale dd { margin: 2px 0 0; font-size: .9375rem; font-weight: 600 }
+#h-scale time { color: var(--ink); font-size: inherit; white-space: normal }
+#h-timeline { margin-top: 6px }
+#h-timeline li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; min-height: 42px; font-size: .9375rem }
+#h-timeline li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--mark, #b7c6c5) }
+.h-notes { text-align: left; max-width: 90ch; line-height: 1.55 }
+#h-credit { display: block; margin-top: 8px }
+
+@media (max-width: 950px) {
+  .h-answer { grid-template-columns: 1fr }
+  .h-impact { grid-row: auto; padding: 24px }
+  #replay .explorer { grid-template-columns: 1fr }
+}
+@media (max-width: 730px) {
+  .bar { flex-wrap: wrap; padding-block: 10px }
+  #views { order: 3; width: 100%; margin: 0 }
+  #views button { flex: 1; padding-inline: 6px }
+  .h-answer figure { padding: 18px 12px 0 }
+  #h-windows { padding: 8px 12px 18px; gap: 6px }
+  #h-windows button { font-size: .8125rem; padding-inline: 2px }
+  .h-sources { padding: 18px 20px }
+  .h-sources .split { flex-wrap: wrap; gap: 4px }
+  #h-legend { display: grid; grid-template-columns: 1fr; gap: 6px }
+  #h-legend b { margin-left: auto }
+  #h-views button { width: 100%; justify-content: space-between }
+  #h-detail { padding-inline: 16px }
+  #h-timeline li { grid-template-columns: 12px 1fr; row-gap: 0; padding-block: 8px }
+  #h-timeline li > :last-child { grid-column: 2 }
+}

@@ -1,0 +1,10 @@
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PIE"]
+ignore = ["B905", "E501", "SIM117"]
+
+[lint.per-file-ignores]
+"tests/*" = ["B017"]
+"bpi_replay.py" = ["E402"]  # Makes the script runnable from any folder

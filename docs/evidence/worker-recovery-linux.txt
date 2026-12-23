@@ -1,0 +1,211 @@
+ProcessShift · Linux ARM64 · Docker · 9c1b484d0582b51d2b2b0678c59ace705b4bbf3d
+One-time guest, 2 CPUs, loopback only. Sources from git archive.
+Compared all 62 files in service, ui, integration, plan/backend-v1, starter and examples/demo.csv to the macOS test archive. Identical bytes.
+Docker legacy builder used a copy of service/Dockerfile.dockerignore at the build context root.
+Image-index digests checked before loading the local ARM64 images and Python wheels into the guest.
+python:3.12.13-slim-bookworm@sha256:4766d8b510c428e595d74b9cc5bbb2fae8e26316fffb4adc89908d79aacd58a2
+postgres:16.16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+The forwarding warnings are expected in a VM without external interfaces.
+The additional tests use the same application image with read-only test mounts and a local PostgreSQL 16.16 binary directory.
+
+## Guest test commands after starting the local Docker engine
+docker load -q -i python.tar
+docker load -q -i postgres.tar
+rm python.tar postgres.tar
+base=python:3.12.13-slim-bookworm
+docker run --rm --network host -d -v /wheels:/w:ro --name wheels "$base" python -m http.server 8833 --bind 127.0.0.1 --directory /w >/dev/null
+if test -x /test-image; then /test-image; fi
+docker stop -t 1 wheels
+test -z "$(docker ps -a -q)"
+echo PASS guest cleanup
+
+## /test-image
+#!/bin/sh
+set -eu
+cd /src
+DOCKER_BUILDKIT=0 docker build --network host \
+  --build-arg PYTHON_IMAGE=python:3.12.13-slim-bookworm \
+  --build-arg PIP_NO_INDEX=1 \
+  --build-arg PIP_FIND_LINKS=http://127.0.0.1:8833 \
+  --tag processshift:v1 -f service/Dockerfile . > /tmp/build.log 2>&1 || {
+    tail -25 /tmp/build.log
+    exit 1
+  }
+tail -5 /tmp/build.log
+docker image inspect -f 'User {{.Config.User}}' processshift:v1
+sh integration/service/image-check.sh processshift:v1 postgres:16.16-alpine
+sh /extended-linux
+
+## /extended-linux
+#!/bin/sh
+set -eu
+mkdir /pg
+id=$(docker create --network none postgres:16.16-alpine)
+docker export "$id" | tar -xf - -C /pg lib usr/local/bin usr/local/share/postgresql usr/local/lib usr/lib usr/share/icu
+docker rm -v "$id" >/dev/null
+echo /pg/lib:/pg/usr/lib:/pg/usr/local/lib > /pg/ld-musl-aarch64.path
+# Run the unchanged application and its four suite directories under an OS account.
+docker run --rm --init --network none --user 65534:65534 -e HOME=/tmp \
+    -v /src/service/api/tests:/app/service/api/tests:ro \
+    -v /src/service/worker/tests:/app/service/worker/tests:ro \
+    -v /src/service/storage/tests:/app/service/storage/tests:ro \
+    -v /src/integration:/app/integration:ro \
+    -v /src/plan/backend-v1:/app/plan/backend-v1:ro \
+    -v /pg:/pg:ro -v /pg/usr/share/icu:/usr/share/icu:ro -v /wheels:/wheels:ro \
+    -v /pg/ld-musl-aarch64.path:/etc/ld-musl-aarch64.path:ro \
+    -v /pg/lib/ld-musl-aarch64.so.1:/lib/ld-musl-aarch64.so.1:ro \
+    -e PS_PG_BIN=/pg/usr/local/bin processshift:v1 sh -ec '
+    id
+    python -V
+    "$PS_PG_BIN"/postgres --version
+    "$PS_PG_BIN"/initdb --version
+    python -B -m pip --isolated --disable-pip-version-check install -q --no-index --no-cache-dir --no-deps --only-binary=:all: --target /tmp/testing --find-links=/wheels certifi==2026.11.20 fasteners==0.20 httpcore==1.0.9 httpx==0.29.0 platformdirs==4.15.1 psutil==7.2.2
+    export PYTHONPATH=/tmp/testing
+    python -B -m pip --disable-pip-version-check check
+    python -B plan/backend-v1/check.py
+    for suite in service/api/tests service/worker/tests service/storage/tests integration/service; do
+      python -B -m unittest discover -s "$suite" -v
+    done
+    echo PASS extended Linux tests'
+
+## Output
+513964 blocks
+Linux (none) 6.12.115-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 10:34:06 aarch64 Linux
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+              total        used        free      shared  buff/cache   available
+Mem:           1847          31        1563         252         253        1530
+Swap:             0           0           0
+27.5.1
+Loaded image: python:3.12.13-slim-bookworm
+Loaded image: postgres:16.16-alpine
+ ---> Running in e286921bcfc6
+ ---> Removed intermediate container e286921bcfc6
+ ---> 899b7e071279
+Successfully built 899b7e071279
+Successfully tagged processshift:v1
+User 10001:10001
+                                            version
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+WARNING: IPv4 forwarding is disabled. Networking will not work.
+WARNING: IPv4 forwarding is disabled. Networking will not work.
+WARNING: IPv4 forwarding is disabled. Networking will not work.
+PASS operator HTML, CSS and JS, no test files, API requires authentication
+WARNING: IPv4 forwarding is disabled. Networking will not work.
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+PASS access, 10 concurrent requests, stable retry, conflict, tenant isolation
+PASS both company results and audit histories
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Python 3.12.13
+postgres (PostgreSQL) 16.16
+initdb (PostgreSQL) 16.16
+No broken requirements found.
+PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+HTTP and PostgreSQL NOT RUN. Pass --port for the integrated test.
+test_ambiguous_and_invalid_json (test_http.Http.test_ambiguous_and_invalid_json) ... ok
+test_authentication (test_http.Http.test_authentication) ... ok
+test_create_and_equivalent_retry (test_http.Http.test_create_and_equivalent_retry) ... ok
+test_health_and_unavailability (test_http.Http.test_health_and_unavailability) ... ok
+test_only_public_operator_assets_are_served (test_http.Http.test_only_public_operator_assets_are_served) ... ok
+test_openapi_and_registry (test_http.Http.test_openapi_and_registry) ... ok
+test_reject_bad_commands_before_storage (test_http.Http.test_reject_bad_commands_before_storage) ... ok
+test_signed_pages (test_http.Http.test_signed_pages) ... ok
+test_visibility_and_unpublished_states (test_http.Http.test_visibility_and_unpublished_states) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.318s
+
+OK
+test_batch_isolates_each_calculation_and_reaps_it_before_publication (test_process.Processes.test_batch_isolates_each_calculation_and_reaps_it_before_publication) ... ok
+test_guardian_enforces_deadline_even_during_blocked_renewal (test_process.Processes.test_guardian_enforces_deadline_even_during_blocked_renewal) ... ok
+test_hang_times_out_and_same_worker_can_retry_and_claim_again (test_process.Processes.test_hang_times_out_and_same_worker_can_retry_and_claim_again) ... ok
+test_healthy_real_computation_can_span_a_lease (test_process.Processes.test_healthy_real_computation_can_span_a_lease) ... ok
+test_isolated_child_has_no_worker_environment_or_extra_fds (test_process.Processes.test_isolated_child_has_no_worker_environment_or_extra_fds) ... ok
+test_lost_lease_stops_even_after_partial_reply_and_closed_stdout (test_process.Processes.test_lost_lease_stops_even_after_partial_reply_and_closed_stdout) ... ok
+test_partial_oversized_or_uncommitted_replies_are_retryable (test_process.Processes.test_partial_oversized_or_uncommitted_replies_are_retryable) ... ok
+test_shutdown_and_sigkill_reap_stopped_calculation (test_process.Processes.test_shutdown_and_sigkill_reap_stopped_calculation) ... ok
+test_timeout_breaks_a_warm_batch_and_retry_uses_a_clean_process (test_process.Processes.test_timeout_breaks_a_warm_batch_and_retry_uses_a_clean_process) ... ok
+test_unavailable_renewal_abandons_attempt_without_writing (test_process.Processes.test_unavailable_renewal_abandons_attempt_without_writing) ... ok
+test_worker_cleans_its_process_group_after_guardian_crash (test_process.Processes.test_worker_cleans_its_process_group_after_guardian_crash) ... ok
+test_actual_hash_and_malformed_sources (test_worker.Worker.test_actual_hash_and_malformed_sources) ... ok
+test_controlled_heartbeat_through_more_than_one_lease (test_worker.Worker.test_controlled_heartbeat_through_more_than_one_lease) ... ok
+test_deadline_is_absolute_and_excludes_completions_at_the_limit (test_worker.Worker.test_deadline_is_absolute_and_excludes_completions_at_the_limit) ... ok
+test_idle_polling_returns_to_default_after_a_short_burst (test_worker.Worker.test_idle_polling_returns_to_default_after_a_short_burst) ... ok
+test_idle_without_work (test_worker.Worker.test_idle_without_work) ... ok
+test_lost_lease_suppresses_results_and_errors (test_worker.Worker.test_lost_lease_suppresses_results_and_errors) ... ok
+test_renewal_refused_exactly_as_success_or_error_arrives (test_worker.Worker.test_renewal_refused_exactly_as_success_or_error_arrives) ... ok
+test_source_change_between_full_and_filtered_read (test_worker.Worker.test_source_change_between_full_and_filtered_read) ... ok
+test_transient_io_failure (test_worker.Worker.test_transient_io_failure) ... ok
+test_uncertain_publication_never_attempts_failure (test_worker.Worker.test_uncertain_publication_never_attempts_failure) ... ok
+test_validation_must_also_finish_before_the_deadline (test_worker.Worker.test_validation_must_also_finish_before_the_deadline) ... ok
+test_whole_and_filtered_snapshots (test_worker.Worker.test_whole_and_filtered_snapshots) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 14.481s
+
+OK
+test_atomic_publication_and_rejection_of_wrong_owner_generation_tenant (test_postgres.Storage.test_atomic_publication_and_rejection_of_wrong_owner_generation_tenant) ... ok
+test_concurrent_idempotency_and_conflict (test_postgres.Storage.test_concurrent_idempotency_and_conflict) ... ok
+test_creation_rolls_back_if_audit_write_fails (test_postgres.Storage.test_creation_rolls_back_if_audit_write_fails) ... ok
+test_expiry_uses_database_clock_and_exhausts_three_crashes (test_postgres.Storage.test_expiry_uses_database_clock_and_exhausts_three_crashes) ... ok
+test_inconsistent_internal_summaries_do_not_publish (test_postgres.Storage.test_inconsistent_internal_summaries_do_not_publish) ... ok
+test_lease_expiring_during_final_audit_rolls_back_writes (test_postgres.Storage.test_lease_expiring_during_final_audit_rolls_back_writes) ... ok
+test_migrations_check_role_history_and_checksums (test_postgres.Storage.test_migrations_check_role_history_and_checksums) ... ok
+test_reclaimed_job_rejects_old_owner_and_concurrent_duplicate_publications (test_postgres.Storage.test_reclaimed_job_rejects_old_owner_and_concurrent_duplicate_publications) ... ok
+test_skip_locked_and_concurrent_claims (test_postgres.Storage.test_skip_locked_and_concurrent_claims) ... ok
+test_tenant_context_commit_rollback_and_missing_context (test_postgres.Storage.test_tenant_context_commit_rollback_and_missing_context) ... ok
+test_worker_grants_and_api_grants (test_postgres.Storage.test_worker_grants_and_api_grants) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.717s
+
+OK
+test_backlog_keeps_company_filters_separate_and_releases_idle_launcher (test_live.Live.test_backlog_keeps_company_filters_separate_and_releases_idle_launcher) ... PASS 20 alternating tenant/filter jobs, idle worker has no children, next job served
+ok
+test_database_outage_during_hang_defers_recovery_to_lease_expiry (test_live.Live.test_database_outage_during_hang_defers_recovery_to_lease_expiry) ... PASS PostgreSQL outage during read, expired attempt recovered without false failure
+ok
+test_expired_lease_stops_active_read_before_takeover (test_live.Live.test_expired_lease_stops_active_read_before_takeover) ... PASS lost lease stopped read, stale publish/fail/renew refused, new worker recovered
+ok
+test_filters_timelines_and_pagination (test_live.Live.test_filters_timelines_and_pagination) ... PASS B/E/I histories, UTC, two complete pages, tenant/run/filter cursor checks
+ok
+test_hang_once_same_worker_retries_and_accepts_another_run (test_live.Live.test_hang_once_same_worker_retries_and_accepts_another_run) ... PASS first attempt stopped, same worker recovered /v1/runs/aee6d7f8-bf21-4de3-ade5-cf18d2762cbc in 5.13s after suspension, 1/10/1, next run served
+ok
+test_healthy_read_spans_one_lease_with_real_renewals (test_live.Live.test_healthy_read_spans_one_lease_with_real_renewals) ... PASS 1.7s read exceeded 1.2s lease, first generation published once
+ok
+test_kill_takeover_and_stale_writes (test_live.Live.test_kill_takeover_and_stale_writes) ... PASS SIGKILL during CSV read, renewed lease, generation 1 -> 2, stale writes rejected, 1/10/1
+ok
+test_migrations_database_outage_restart_and_retry (test_live.Live.test_migrations_database_outage_restart_and_retry) ... PASS missing migrations and stopped DB returned 503, recovered queued and new runs
+ok
+test_oracle_and_persisted_cardinality (test_live.Live.test_oracle_and_persisted_cardinality) ... PASS offline fixture: 31 events, 10 cases, BLOCK B and J, 2/4 assessable
+PASS access, 10 concurrent requests, stable retry, conflict, tenant isolation
+PASS both company results and audit histories
+PASS one job per company with the same key. A 1d80f0cb-d5cd-4369-bf8e-8928ece284ab / B 92170cc5-049e-452e-9fd1-549df949b73c
+PASS invoices registered before receipt: B 72h, J 2.5h. BLOCK 2/4 decidable, REVIEW 5, EXCLUDED 1
+ok
+test_retry_limit_and_invalid_snapshots (test_live.Live.test_retry_limit_and_invalid_snapshots) ... PASS transient failure stopped at 3 attempts, changed hash and bad CSV stopped at 1
+ok
+test_three_hangs_close_the_job_without_any_publication (test_live.Live.test_three_hangs_close_the_job_without_any_publication) ... PASS three hung attempts stopped in 14.02s, two retries, FAILED, 0/0/0, nothing to claim
+ok
+test_transient_failure_then_success_keeps_the_request_identity (test_live.Live.test_transient_failure_then_success_keeps_the_request_identity) ... PASS successful retry kept the original run ID and audit request ID
+ok
+test_stop_stand_while_calculation_is_suspended (test_supervisor.Supervisor.test_stop_stand_while_calculation_is_suspended) ... PASS stand stop during suspended calculation removed all processes, credentials and DB
+ok
+test_worker_and_database_replacement_preserve_published_run (test_supervisor.Supervisor.test_worker_and_database_replacement_preserve_published_run) ... PASS supervisor replaced killed worker, restarted same DB, retained audit and cleaned up
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 66.404s
+
+OK
+PASS extended Linux tests
+wheels
+PASS guest cleanup
+Guest result 0
+success()

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "dataset_id": "demo-01",
+    "source_sha256": "699ee06ce5c453b8c768fa92c07a20a7ab9c52b9cf58c43fc85c6c248c8efd18",
+    "policy_version": "RECEIPT_FIRST/v1",
+    "filters": {"case_id": null},
+    "confirmed": true
+  },
+  "summary": {
+    "events": 31,
+    "duplicates": 1,
+    "cases": 10,
+    "counts": {"PASS": 2, "BLOCK": 2, "REVIEW": 5, "EXCLUDED": 1},
+    "decidable": 4,
+    "blocked_fraction": 0.5
+  },
+  "blocked": [
+    {"case_id": "B", "state": "BLOCK", "reason": "INVOICE_BEFORE_RECEIPT", "invoice": "b2", "receipt": "b3", "delta_hours": 72},
+    {"case_id": "J", "state": "BLOCK", "reason": "INVOICE_BEFORE_RECEIPT", "invoice": "j2", "receipt": "j3", "delta_hours": 2.5}
+  ]
+}

@@ -1,0 +1,8 @@
+.repo { margin-left: auto; min-height: 44px; display: flex; align-items: center }
+#replay { min-height: 900px }
+.findings { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line) }
+.findings ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 20px 0 28px }
+.findings h3 { margin-bottom: 8px; font-size: 1.0625rem }
+.findings b { color: var(--ink) }
+.findings > p { max-width: 75ch }
+@media (max-width: 730px) { .findings ol { grid-template-columns: 1fr; gap: 22px } }

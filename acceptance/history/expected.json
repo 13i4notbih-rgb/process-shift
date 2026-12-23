@@ -1,0 +1,22 @@
+{
+  "mini-01": {
+    "source_sha256": "4d32ae8bb92090ac2d589770c776f1b8d306a65fbe312db719b4c37627d026ae",
+    "events": 59,
+    "cases": 19,
+    "decidable": 9,
+    "counts": {"BLOCK": 7, "PASS": 2, "REVIEW": 8, "EXCLUDED": 2},
+    "thresholds": [
+      {"hours": 0, "within_window": 0, "would_escalate": 7},
+      {"hours": 24, "within_window": 2, "would_escalate": 5},
+      {"hours": 72, "within_window": 4, "would_escalate": 3},
+      {"hours": 168, "within_window": 6, "would_escalate": 1}
+    ]
+  },
+  "bpi-2019": {
+    "source_sha256": "af63bc687fc4152f2123b05c3af7772b37ef3fce2d3f67f812666c9e356baae7",
+    "events": 1595923,
+    "cases": 251734,
+    "decidable": 186136,
+    "counts": {"BLOCK": 13883, "PASS": 172253, "REVIEW": 50056, "EXCLUDED": 15542}
+  }
+}
