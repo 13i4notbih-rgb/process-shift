@@ -1,6 +1,6 @@
 {
-  "run": 51398927142,
-  "commit": "1aea812c170bd4cca960e47c199a901a204301bb",
+  "run": 51407034981,
+  "commit": "28ab33974927d38422418e6d4c11955a5c1ba6f1",
   "versions": {
     "erpnext": "16.63.0",
     "frappe": "16.65.0"
@@ -10,7 +10,7 @@
     "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
     "redis@sha256:3f9c6e23ed6bea3b41d0ef709fc164c1a0b7c00d5a21a60e0e9c33ada5496881"
   ],
-  "inputs_sha256": "1c09ce1959049dbbdb570b98b0ba81f49017b2d3624cc377ec5df77a362cbf03",
+  "inputs_sha256": "588d208cf6c51a8653fca54e9714e8759f71e591d0a0b53bfd1afeafc16156d4",
   "predictions": [
     {
       "attempt": "A",

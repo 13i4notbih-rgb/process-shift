@@ -25,6 +25,6 @@ python3 -B -m processshift.review
 open out/review/review.html  # macOS
 ```
 
-[Recorded run](https://github.com/13i4notbih-rgb/process-shift/actions/runs/51398927142) · [Recorded inputs](../examples/invoices.json) · [Recorded outcomes](../examples/erpnext.json) · [Repair record](../examples/repair-run.json) · [Approval step](approval.md) · [Input contract](receipt-links.md) · [Offline walkthrough](demo.md)
+[Recorded run](https://github.com/13i4notbih-rgb/process-shift/actions/runs/51407034981) · [Recorded inputs](../examples/invoices.json) · [Recorded outcomes](../examples/erpnext.json) · [Repair record](../examples/repair-run.json) · [Approval step](approval.md) · [Input contract](receipt-links.md) · [Offline walkthrough](demo.md)
 
 To repeat it, run the **ProcessShift ERPNext** workflow. It starts digest-pinned images on an internal Docker network without published ports.

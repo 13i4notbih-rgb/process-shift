@@ -40,7 +40,7 @@ The receipt must be mandatory. One submitted receipt row must match the submitte
 | Invoice field | Before | Proposed value for PS-C |
 | --- | --- | --- |
 | `purchase_receipt` | null | `MAT-PRE-2026-00003` |
-| `pr_detail` | null | `qi0mjsjq4h` |
+| `pr_detail` | null | `hgvarn1dt1` |
 
 A SHA-256 ID binds the site, rule version, source snapshot and changes. The ticket contains only the ID, decision and actor. The CLI rereads the source and computes the change itself. A changed input invalidates the ticket. Neither a ticket nor an exported snapshot can initiate an ERP operation.
 
