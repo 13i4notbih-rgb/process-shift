@@ -2,18 +2,15 @@
 
 import copy
 import json
-import tempfile
 import unittest
-from pathlib import Path
 
-from processshift.__main__ import SAMPLE, run
-from processshift.links import Decision, check, evaluate
-from processshift.report import render
+from erpnext_lab.links import Decision, check, evaluate
+from erpnext_lab.verify import RECORDED
 
 
 class ReceiptLinks(unittest.TestCase):
     def setUp(self):
-        self.rows = json.loads(SAMPLE.read_text())
+        self.rows = json.loads((RECORDED / "invoices.json").read_text())
         self.first = self.rows[0]
 
     def test_examples(self):
@@ -103,22 +100,3 @@ class ReceiptLinks(unittest.TestCase):
         for data in (None, {}, [], [1], [{"attempt": ""}]):
             with self.assertRaises(ValueError):
                 evaluate(data)
-
-    def test_invalid_export_does_not_clobber_input(self):
-        with tempfile.TemporaryDirectory() as d:
-            target = Path(d) / "links.json"
-            target.write_text('[{"attempt":"x", "attempt":"y"}]')
-            with self.assertRaisesRegex(ValueError, "overwrite"):
-                run(target, Path(d))
-            with self.assertRaisesRegex(ValueError, "Repeated"):
-                run(target, Path(d) / "other")
-
-    def test_offline_report_escapes_all_identifiers(self):
-        self.first["attempt"] = "<b>unsafe</b>"
-        self.first["invoice"]["bill"] = "<script>alert(1)</script>"
-        html = render(self.rows, evaluate(self.rows))
-        self.assertNotIn("<script>", html)
-        self.assertIn("&lt;b&gt;unsafe&lt;/b&gt;", html)
-        self.assertIn("&lt;script&gt;", html)
-        self.assertNotIn("github.com", html)
-        self.assertIn("LINK_MISSING", html)

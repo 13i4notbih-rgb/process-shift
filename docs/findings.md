@@ -37,17 +37,17 @@ An item is assessed only if it is a standard item with three-way matching (order
 
 ## Reproduce it
 
-Download the log from 4TU, then start the local service.
+Download `BPI_Challenge_2019.xes` from 4TU (728 MB), then start the service. This works on macOS and Linux with Python 3.12, without Docker.
 
 ```sh
-python3.12 -B integration/service/stand.py start
-python3.12 -B integration/service/stand.py import ~/Downloads/log_IEEE.xes_.gz
+python3.12 tests/service/stand.py start
+python3.12 tests/service/stand.py import ~/Downloads/BPI_Challenge_2019.xes
 ```
 
-Calculate the same totals with the [second implementation](../acceptance/history/reference.py), which shares no code with the importer.
+Calculate the same totals with the [second implementation](../tests/history/reference.py), which shares no code with the importer.
 
 ```sh
-python3.12 -B acceptance/history/check.py --bpi ~/Downloads/log_IEEE.xes_.gz
+python3.12 tests/history/check.py --bpi ~/Downloads/BPI_Challenge_2019.xes
 ```
 
 The static demo in [`site/`](../site) contains the 13,883 early items. A [test](../site/site.test.cjs) recalculates every number above that the page shows. Item numbers are positions in the log. Order numbers, vendors and user names are not imported.

@@ -7,4 +7,3 @@ ignore = ["B905", "E501", "SIM117"]
 
 [lint.per-file-ignores]
 "tests/*" = ["B017"]
-"bpi_replay.py" = ["E402"]  # Makes the script runnable from any folder

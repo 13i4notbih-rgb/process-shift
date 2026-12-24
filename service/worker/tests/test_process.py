@@ -21,7 +21,7 @@ from service.worker.runner import Timing, process_once
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = Path(__file__).with_name("calculation.py").resolve()
-DATA = json.loads((ROOT / "acceptance/backend/acceptance.json").read_text())
+DATA = json.loads((ROOT / "tests/backend/acceptance.json").read_text())
 CMD = RunCommand.model_validate(DATA["request"])
 
 

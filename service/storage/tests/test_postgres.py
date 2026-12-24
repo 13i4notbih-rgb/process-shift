@@ -11,6 +11,7 @@ from uuid import uuid4
 import psycopg
 from psycopg import errors
 
+from processshift.rule import from_csv
 from service.contracts.models import (
     DEMO_PATH,
     Decision,
@@ -23,9 +24,8 @@ from service.contracts.models import (
 from service.storage.migrate import migrate
 from service.storage.postgres import Jobs, Postgres, connections, transaction
 from service.storage.tests.database import temporary_database
-from starter.core import from_csv
 
-ACCEPTANCE = Path(__file__).resolve().parents[3] / "acceptance/backend/acceptance.json"
+ACCEPTANCE = Path(__file__).resolve().parents[3] / "tests/backend/acceptance.json"
 DATA = json.loads(ACCEPTANCE.read_text())
 CMD = RunCommand.model_validate(DATA["request"])
 RESULT = Result(

@@ -5,10 +5,10 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from lab.repair_trial import trial
-from processshift.__main__ import SAMPLE
-from processshift.links import check
-from processshift.repair import Ledger, preview, propose, scan
+from erpnext_lab.links import check
+from erpnext_lab.repair import Ledger, preview, propose, scan
+from erpnext_lab.repair_trial import trial
+from erpnext_lab.verify import RECORDED
 
 
 class FakeERP:
@@ -43,7 +43,7 @@ class FakeERP:
 
 class RepairTest(unittest.TestCase):
     def setUp(self):
-        self.entries = json.loads(SAMPLE.read_text())
+        self.entries = json.loads((RECORDED / "invoices.json").read_text())
         self.entry = self.entries[3]
         self.erp = FakeERP(self.entry)
         folder = tempfile.TemporaryDirectory()
@@ -213,18 +213,6 @@ class RepairTest(unittest.TestCase):
         self.erp.rows = [preview(self.plan)] * 2
         self.assertEqual(self.store.apply(self.pid, self.erp), "REVIEW")
         self.assertEqual(self.erp.calls, 0)
-
-    def test_offline_export_is_guarded(self):
-        with self.assertRaises(ValueError):
-            self.store.reviewed_copy(self.pid, self.entry, "lab")
-        self.approve()
-        self.assertEqual(
-            check(self.store.reviewed_copy(self.pid, self.entry, "lab")).state, "READY"
-        )
-        self.entry["required"] = False
-        with self.assertRaises(ValueError):
-            self.store.reviewed_copy(self.pid, self.entry, "lab")
-        self.assertEqual(self.store.get(self.pid)["state"], "STALE")
 
     def test_trial_rejection(self):
         result = trial(self.erp, self.path, "human", lambda _: "reject")

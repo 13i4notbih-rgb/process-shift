@@ -4,7 +4,7 @@ name: ProcessShift ERPNext
   workflow_dispatch:
   push:
     branches: ['lab/**']
-    paths: ['lab/**', 'processshift/links.py', 'processshift/repair.py', '.github/workflows/erpnext-lab.yml']
+    paths: ['erpnext_lab/**', '.github/workflows/erpnext-lab.yml']
 
 permissions:
   contents: read
@@ -84,9 +84,8 @@ jobs:
       - name: Run five invoice checks, repair C and replay it
         run: |
           set -euo pipefail
-          docker cp processshift ps-erp:/tmp/processshift
-          docker cp lab ps-erp:/tmp/lab
-          docker exec -i -e PS_REVIEW_MODE=fixture -e PYTHONPATH=/tmp ps-erp ./env/bin/python -u - < lab/experiment.py | tee "$RUNNER_TEMP/ps.log"
+          docker cp erpnext_lab ps-erp:/tmp/erpnext_lab
+          docker exec -i -e PS_REVIEW_MODE=fixture -e PYTHONPATH=/tmp ps-erp ./env/bin/python -u - < erpnext_lab/experiment.py | tee "$RUNNER_TEMP/ps.log"
 
       - name: Compare predictions with ERP responses and release the lab
         if: always()
@@ -94,4 +93,4 @@ jobs:
           set -euo pipefail
           trap 'docker rm -fv ps-erp ps-db ps-cache ps-queue >/dev/null 2>&1 || true
                 docker network rm ps-net >/dev/null 2>&1 || true' EXIT
-          python3 -B -m lab.verify
+          python3 -B -m erpnext_lab.verify

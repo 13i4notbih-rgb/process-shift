@@ -1,7 +1,6 @@
 **
 !examples/demo.csv
-!starter/__init__.py
-!starter/core.py
+!processshift/*.py
 !service/requirements.txt
 !service/*.py
 !service/api/*.py
@@ -14,7 +13,5 @@
 !ui/web/styles.css
 !ui/web/app.js
 !service/history/*.py
-!bpi_replay.py
-!data/profile_bpi.py
 !ui/history/history.js
 !ui/history/history.css

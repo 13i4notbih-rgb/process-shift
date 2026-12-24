@@ -9,7 +9,7 @@ const { pathToFileURL } = require("node:url");
 
 const root = join(__dirname, "..");
 const data = JSON.parse(readFileSync(join(__dirname, "data/bpi-2019.json"), "utf8"));
-const expected = JSON.parse(readFileSync(join(root, "acceptance/history/expected.json"), "utf8"))["bpi-2019"];
+const expected = JSON.parse(readFileSync(join(root, "tests/history/expected.json"), "utf8"))["bpi-2019"];
 let load;
 before(async () => {
   load = (await import(pathToFileURL(join(__dirname, "source.js")))).createSource(data);
@@ -40,7 +40,7 @@ test("every item cleared before its receipt had its payment block removed first"
 });
 
 test("the built page works in a browser, on a phone and without other network access", {
-  skip: !process.env.NODE_PATH && "Run through integration/service/stand.py browser", timeout: 60000
+  skip: !process.env.NODE_PATH && "Run through tests/service/stand.py browser", timeout: 60000
 }, async t => {
   const launch = require("../ui/web/tests/launch.cjs");
   const axe = launch.pinned("axe-core");

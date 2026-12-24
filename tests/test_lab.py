@@ -1,20 +1,19 @@
 import copy
 import json
-import tempfile
 import unittest
-from pathlib import Path
+from hashlib import sha256
 
-from lab.verify import summary
-from processshift.__main__ import SAMPLE, run
-from processshift.links import evaluate
+from erpnext_lab.check_repair import verify_repair
+from erpnext_lab.links import evaluate
+from erpnext_lab.verify import RECORDED, compare, summary
 
-OBS = SAMPLE.with_name("erpnext.json")
+INVOICES = RECORDED / "invoices.json"
 
 
 class LabEvidence(unittest.TestCase):
     def setUp(self):
-        self.ins = json.loads(SAMPLE.read_text())
-        self.ref = json.loads(OBS.read_text())
+        self.ins = json.loads(INVOICES.read_text())
+        self.ref = json.loads((RECORDED / "outcomes.json").read_text())
         self.predicted = evaluate(self.ins)
 
     def transcript(self):
@@ -62,18 +61,39 @@ class LabEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "retry"):
             summary(self.transcript(), [])
 
-    def test_no_observed_labels_in_custom_reports(self):
-        with tempfile.TemporaryDirectory() as d:
-            folder = Path(d)
-            result = run(SAMPLE, folder, reference=OBS)
-            self.assertEqual(len(result["comparison"]), 5)
-            self.assertIn(str(self.ref["run"]), (folder / "links.html").read_text())
-            custom = folder / "custom.json"
-            changed = copy.deepcopy(self.ins)
-            changed[0]["invoice"]["pr_detail"] = None
-            custom.write_text(json.dumps(changed))
-            with self.assertRaisesRegex(ValueError, "different input"):
-                run(custom, folder, reference=OBS)
-            result = run(custom, folder)
-            self.assertNotIn("comparison", result)
-            self.assertNotIn("github.com", (folder / "links.html").read_text())
+    def test_outcomes_belong_to_these_invoices(self):
+        self.assertEqual(self.ref["inputs_sha256"], sha256(INVOICES.read_bytes()).hexdigest())
+
+
+class RecordedRepair(unittest.TestCase):
+    def setUp(self):
+        self.run = json.loads((RECORDED / "repair.json").read_text())
+        self.result = self.run["result"]
+
+    def verify(self):
+        lines = [
+            "PS_PROPOSAL " + json.dumps(self.result["plan"]),
+            "PS_REPAIR " + json.dumps(self.result),
+            "PS_COMPLETE",
+        ]
+        return verify_repair(lines, self.run["inputs"][3])
+
+    def test_one_draft_after_a_rejection_and_a_retry(self):
+        rows = compare(self.run["inputs"], self.run["predictions"], self.run["attempts"])
+        self.assertEqual(
+            [r["observed"] for r in rows], ["DRAFT", "BLOCK", "DRAFT", "BLOCK", "DRAFT"]
+        )
+        self.assertEqual(self.verify()["drafts"], 1)
+        self.assertNotIn(self.result["draft"], [r.get("invoice") for r in self.run["attempts"]])
+
+    def test_altered_evidence_is_refused(self):
+        original = copy.deepcopy(self.result)
+        for change in (
+            lambda r: r.update(drafts=2),
+            lambda r: r.update(insert_calls=2),
+            lambda r: r["audit"].pop(2),
+        ):
+            self.result = copy.deepcopy(original)
+            change(self.result)
+            with self.assertRaises(ValueError):
+                self.verify()

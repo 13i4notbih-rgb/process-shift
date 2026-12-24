@@ -10,14 +10,12 @@ ARG PIP_FIND_LINKS
 RUN python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r service/requirements.txt \
     && python -m pip check
 
-COPY starter/__init__.py starter/core.py ./starter/
+COPY processshift/*.py ./processshift/
 COPY examples/demo.csv ./examples/
 COPY service/__init__.py service/config.py ./service/
 COPY service/contracts/*.py service/contracts/openapi.json ./service/contracts/
 COPY service/api/*.py ./service/api/
 COPY service/history/*.py ./service/history/
-COPY bpi_replay.py ./
-COPY data/profile_bpi.py ./data/
 COPY service/storage/*.py ./service/storage/
 COPY service/storage/migrations/*.sql ./service/storage/migrations/
 COPY service/worker/*.py ./service/worker/

@@ -1,14 +1,14 @@
 """Write the dataset behind the public demo page. The committed result needs no rebuild.
 
-python3 -B -m service.history.export log_IEEE.xes_.gz site/data/bpi-2019.json
+python3 -B -m service.history.export BPI_Challenge_2019.xes site/data/bpi-2019.json
 """
 
 import argparse
 import json
 from pathlib import Path
 
-from bpi_replay import REFERENCE_SHA, VERSION
-from data.profile_bpi import profile
+from processshift.log import profile
+from processshift.replay import REFERENCE_SHA, VERSION
 from service.history.classify import Classifier
 
 MINUTE = 60_000_000

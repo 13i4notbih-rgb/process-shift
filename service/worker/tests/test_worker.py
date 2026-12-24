@@ -15,7 +15,7 @@ from service.worker.child import snapshot
 from service.worker.runner import DEFAULT_CHILD, Timing, process_once, serve
 
 DATA = json.loads(
-    (Path(__file__).resolve().parents[3] / "acceptance/backend/acceptance.json").read_text()
+    (Path(__file__).resolve().parents[3] / "tests/backend/acceptance.json").read_text()
 )
 CMD = RunCommand.model_validate(DATA["request"])
 

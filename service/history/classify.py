@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import NamedTuple
 
-from bpi_replay import CATEGORIES, MAPPING, Replay
+from processshift.replay import CATEGORIES, MAPPING, Replay
 
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 MICROSECOND = timedelta(microseconds=1)
@@ -24,7 +24,7 @@ class Classifier(Replay):
     """Emit rows one at a time. Only labels from the fixed vocabulary pass through."""
 
     def __init__(self, emit: Callable[[Row], None]):
-        super().__init__(verbose=False)
+        super().__init__()
         self.emit = emit
         self.case_no = 0
 

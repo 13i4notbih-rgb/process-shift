@@ -21,7 +21,7 @@ from service.contracts.models import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
-BODY = json.loads((ROOT / "acceptance/backend/acceptance.json").read_text())["request"]
+BODY = json.loads((ROOT / "tests/backend/acceptance.json").read_text())["request"]
 
 
 class Http(IsolatedAsyncioTestCase):

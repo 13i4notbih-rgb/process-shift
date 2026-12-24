@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Literal
 
-from starter import core
+from processshift import rule
 
 
 class BadSource(Exception):
@@ -19,8 +19,8 @@ class BadSource(Exception):
 
 def snapshot(command: dict, path: Path) -> dict:
     try:
-        # from_csv hashes exactly the bytes parsed by the oracle.
-        data = core.from_csv(path)
+        # from_csv hashes exactly the bytes that were parsed.
+        data = rule.from_csv(path)
         if data["sha256"] != command["source_sha256"]:
             raise BadSource("SOURCE_CHANGED")
         if data["rule"] != command["policy_version"]:
@@ -32,7 +32,7 @@ def snapshot(command: dict, path: Path) -> dict:
             if hashlib.sha256(content).hexdigest() != command["source_sha256"]:
                 raise BadSource("SOURCE_CHANGED")
             rows = csv.DictReader(io.StringIO(content.decode("utf-8-sig"), newline=""), strict=True)
-            data = core.analyse(core.parse(r) for r in rows if r["case_id"].strip() == selected)
+            data = rule.analyse(rule.parse(r) for r in rows if r["case_id"].strip() == selected)
         return data
     except (ValueError, csv.Error, OverflowError) as exc:
         raise BadSource("INVALID_SOURCE") from exc

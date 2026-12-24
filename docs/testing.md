@@ -6,14 +6,24 @@ macOS or Linux with Python 3.12. The browser suites also need Node.js 22 or newe
 
 ```sh
 python3.12 -B -m unittest discover                          # no packages needed
-python3.12 -B integration/service/stand.py test --browser   # everything else
+python3.12 -B tests/service/stand.py test --browser   # everything else
 ```
 
 ## What the suites prove
 
+| Suite | Tests | Runs against |
+| --- | ---: | --- |
+| Rule, log reader, replay, ERPNext predictions and repair | 64 | Python standard library only |
+| HTTP contract and history API | 32 | ASGI, PostgreSQL |
+| Storage and worker | 34 | PostgreSQL, real processes |
+| Failure and recovery | 15 | HTTP, PostgreSQL, killed and frozen processes |
+| Screens and static demo | 24 | Chromium with axe accessibility scans |
+
+A separate browser scenario runs the whole path against PostgreSQL, including a response lost after commit.
+
 | Area | Checked behaviour |
 | --- | --- |
-| Rule | Totals match a [reference that shares no code with the product](../acceptance/history/reference.py) on a synthetic log and on the full BPI 2019 log |
+| Rule | Totals match a [reference that shares no code with the product](../tests/history/reference.py) on a synthetic log and on the full BPI 2019 log |
 | Isolation | Another company cannot read runs, history or use a foreign cursor. Rows are invisible without a company set |
 | Idempotency | Ten parallel requests with one key create one run |
 | Recovery | A frozen calculation, a killed worker, an expired lease and a stopped database each end in one published result or a clear failure |
@@ -42,7 +52,7 @@ Three runs with the full log, one client, 300 requests per route after 20 warm-u
 Repeat it with the Python from `out/backend-v1/env-*/bin/`.
 
 ```sh
-python -B -m integration.service.measure_history ~/Downloads/log_IEEE.xes_.gz
+python -B -m tests.service.measure_history ~/Downloads/BPI_Challenge_2019.xes
 ```
 
 ## Worker recovery, 16 December 2026
@@ -58,7 +68,7 @@ python -B -m integration.service.measure_history ~/Downloads/log_IEEE.xes_.gz
 | Before | 2 | 62 | 152 ms |
 | After | 2 | 142 | 45 ms |
 
-Run the same workload with `python -B acceptance/load/measure.py`, and the normal timings above with `python -B -m integration.service.observe` (about three minutes).
+Run the same workload with `python -B tests/load/measure.py`, and the normal timings above with `python -B -m tests.service.observe` (about three minutes).
 
 The gain comes from the shorter polling interval as well as the new process model. With two workers the p95 of accepting a request rose by 3 ms. Raw data: [series 1](evidence/worker-throughput-1.json), [series 2](evidence/worker-throughput-2.json), [macOS log](evidence/worker-recovery-macos.txt), [Linux log](evidence/worker-recovery-linux.txt), [first backend log](evidence/backend-v1.txt). These logs use the file paths of that date. Their commit hashes refer to the private repository where the project was developed.
 

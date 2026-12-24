@@ -1,5 +1,5 @@
 # Local demo, not a deployment template.
-#   python3 -B scripts/demo_env.py      random credentials in .env
+#   python3 -B service/demo_env.py      random credentials in .env
 #   docker compose up --build --wait
 #   open http://127.0.0.1:8000/operator/#history and sign in with PS_A_TOKEN
 name: processshift
@@ -12,11 +12,11 @@ services:
   db:
     image: postgres:16.16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/demo_env.py first}
-      MIGRATE_PASSWORD: ${MIGRATE_PASSWORD:?Run python3 scripts/demo_env.py first}
-      API_PASSWORD: ${API_PASSWORD:?Run python3 scripts/demo_env.py first}
-      WORKER_PASSWORD: ${WORKER_PASSWORD:?Run python3 scripts/demo_env.py first}
-      IMPORT_PASSWORD: ${IMPORT_PASSWORD:?Run python3 scripts/demo_env.py first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 service/demo_env.py first}
+      MIGRATE_PASSWORD: ${MIGRATE_PASSWORD:?Run python3 service/demo_env.py first}
+      API_PASSWORD: ${API_PASSWORD:?Run python3 service/demo_env.py first}
+      WORKER_PASSWORD: ${WORKER_PASSWORD:?Run python3 service/demo_env.py first}
+      IMPORT_PASSWORD: ${IMPORT_PASSWORD:?Run python3 service/demo_env.py first}
     volumes:
       - ./service/compose-roles.sh:/docker-entrypoint-initdb.d/roles.sh:ro
     healthcheck:
@@ -38,12 +38,12 @@ services:
       - sh
       - -c
       - >-
-        python -B acceptance/history/check.py --write-mini /tmp/mini.xes.gz > /dev/null &&
+        python -B tests/history/check.py --write-mini /tmp/mini.xes.gz > /dev/null &&
         python -m service.history.importer /tmp/mini.xes.gz --dataset mini-01
     environment:
       PS_DSN: postgresql://ps_import:${IMPORT_PASSWORD}@db/processshift
     volumes:
-      - ./acceptance/history:/app/acceptance/history:ro
+      - ./tests/history:/app/tests/history:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -61,9 +61,9 @@ services:
     command: [python, -m, service.api, --in-container]
     environment:
       PS_DSN: postgresql://ps_api:${API_PASSWORD}@db/processshift
-      PS_A_TOKEN: ${PS_A_TOKEN:?Run python3 scripts/demo_env.py first}
-      PS_B_TOKEN: ${PS_B_TOKEN:?Run python3 scripts/demo_env.py first}
-      PS_VIEW_TOKEN: ${PS_VIEW_TOKEN:?Run python3 scripts/demo_env.py first}
+      PS_A_TOKEN: ${PS_A_TOKEN:?Run python3 service/demo_env.py first}
+      PS_B_TOKEN: ${PS_B_TOKEN:?Run python3 service/demo_env.py first}
+      PS_VIEW_TOKEN: ${PS_VIEW_TOKEN:?Run python3 service/demo_env.py first}
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:

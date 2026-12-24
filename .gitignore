@@ -13,14 +13,5 @@ __pycache__/
 *.duckdb*
 *.db
 *.sqlite*
-ProcessShift-decision*.json
-ProcessShift-corrected*.json
-corrected-*.json
-local/
 out/
-raw/
-artifacts/
 node_modules/
-dist/
-examples/mine.csv
-processshift-progress.json

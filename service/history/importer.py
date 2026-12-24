@@ -19,8 +19,8 @@ from zipfile import BadZipFile
 import psycopg
 from psycopg.types.json import Jsonb
 
-from bpi_replay import REFERENCE_SHA, VERSION
-from data.profile_bpi import MAX_BYTES, profile, source
+from processshift.log import MAX_BYTES, profile, source
+from processshift.replay import REFERENCE_SHA, VERSION
 from service.config import database_url
 from service.history.classify import Classifier, Row
 

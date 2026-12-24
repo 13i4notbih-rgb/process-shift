@@ -17,8 +17,8 @@ import psycopg
 from fastapi.testclient import TestClient
 from psycopg import errors
 
-from bpi_replay import Replay
-from data.profile_bpi import profile
+from processshift.log import profile
+from processshift.replay import Replay
 from service.api.app import build
 from service.api.auth import Identities
 from service.history import importer
@@ -30,7 +30,7 @@ from service.storage.postgres import Postgres, connections, transaction
 from service.storage.tests.database import temporary_database
 
 ROOT = Path(__file__).resolve().parents[3]
-FIXTURE = next(ROOT.glob("acceptance/history/fixture.py")).parent
+FIXTURE = next(ROOT.glob("tests/history/fixture.py")).parent
 sys.path.insert(0, str(FIXTURE))
 from fixture import BEFORE, mini_xml  # noqa: E402
 
@@ -294,9 +294,9 @@ class History(TestCase):
         self.assertNotIn("secret", dump)
         self.assertIn("Unrecognised activity", dump)
 
-    def test_importer_agrees_with_the_standalone_replay(self):
+    def test_importer_agrees_with_the_replay(self):
         path = self.file(mini_xml())
-        report = profile(path, visitor=Replay(verbose=False))
+        report = profile(path, visitor=Replay())
         self.mini()
         stored = self.owner.execute(
             "SELECT state, count(*) FROM ps.history_cases GROUP BY state"
