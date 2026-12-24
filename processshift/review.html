@@ -98,7 +98,7 @@ if(model.proof) {
   el("proof").hidden = false;
   el("labTitle").textContent = "1 record · 0 duplicates";
   el("labInfo").textContent = "ERPNext "+proof.version+" rejected the original invoice. A script simulated the approval. After the correction ERPNext saved draft "+proof.draft+". A retry over a new database connection found the same document. Your decision on this page does not affect the test result.";
-  el("run").href = "https://github.com/13i4notbih-rgb/process-shift/actions/runs/"+proof.run;
+  el("run").href = "https://github.com/za9oruiko/process-shift/actions/runs/"+proof.run;
   proof.events.forEach(row=>eventLine("trail",row));
 }
 let ticket;

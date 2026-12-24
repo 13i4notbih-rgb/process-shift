@@ -102,7 +102,7 @@ def render(entries, rows, observed=None):
         extra = (
             f'<p class="note"><b>Compared with ERPNext</b> &nbsp; Checking only for a receipt predicted {before} of {len(rows)} outcomes. '
             f"Checking the document links predicted {after} of {len(rows)}. "
-            f'<a href="https://github.com/13i4notbih-rgb/process-shift/actions/runs/{int(observed["run"])}">Run log ↗</a></p>'
+            f'<a href="https://github.com/za9oruiko/process-shift/actions/runs/{int(observed["run"])}">Run log ↗</a></p>'
         )
     panels = []
     for entry, row in zip(entries, rows, strict=True):

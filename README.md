@@ -25,7 +25,7 @@ This is a look back at recorded timestamps in one log. It is not a client deploy
 
 ## Try it
 
-**[Open the live demo](https://13i4notbih-rgb.github.io/process-shift/).** Nothing to install. To run the same page locally with Python 3.11 or newer:
+**[Open the live demo](https://za9oruiko.github.io/process-shift/).** Nothing to install. To run the same page locally with Python 3.11 or newer:
 
 ```sh
 python3 -B site/build.py
