@@ -48,9 +48,6 @@ class RuleTest(unittest.TestCase):
         self.assertEqual(
             [x["delta_hours"] for x in r["decisions"] if x["state"] == "BLOCK"], [72, 2.5]
         )
-        self.assertEqual(r["ties_skipped_in_dfg"], 1)
-        self.assertEqual(sum(v["count"] for v in r["variants"]), 9)
-        self.assertEqual(sum(v["count"] for v in r["edges"]), 19)
 
     def test_order_invariant(self):
         sample = seq("ORDER INVOICE RECEIPT CLEAR")
@@ -77,15 +74,14 @@ class RuleTest(unittest.TestCase):
     def test_same_time(self):
         r = analyse([item(1, "ORDER", 1), item(2, "RECEIPT", 2), item(3, "INVOICE", 2)])
         self.assertEqual(r["decisions"][0]["reason"], "AMBIGUOUS_TIME")
-        self.assertEqual(r["edges"], [])
 
     def test_duplicate_collision(self):
         with self.assertRaises(ValueError):
             analyse([item(1, "ORDER", 1), item(1, "INVOICE", 1)])
 
-    def test_no_cross_case_edges(self):
+    def test_items_are_not_mixed(self):
         r = analyse([item(1, "ORDER", 1), item(2, "INVOICE", 2, case="V")])
-        self.assertEqual(r["edges"], [])
+        self.assertEqual([d["reason"] for d in r["decisions"]], ["INCOMPLETE", "INCOMPLETE"])
 
     def test_invalid_values(self):
         base = dict(

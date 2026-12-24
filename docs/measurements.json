@@ -1,0 +1,115 @@
+{
+  "history": [
+    {
+      "platform": [
+        "Darwin",
+        "arm64",
+        10
+      ],
+      "python": "3.12.13",
+      "postgres": "16.2",
+      "import_seconds": 38.1,
+      "import_peak_memory_mb": 91.4,
+      "table_and_indexes_mb": 111.4,
+      "requests_per_route": 300,
+      "clients": 1,
+      "http_latency": {
+        "summary": {
+          "p50_ms": 13.98,
+          "p95_ms": 15.48
+        },
+        "curve": {
+          "p50_ms": 51.54,
+          "p95_ms": 54.83
+        },
+        "list, first page": {
+          "p50_ms": 1.19,
+          "p95_ms": 2.76
+        },
+        "item": {
+          "p50_ms": 0.96,
+          "p95_ms": 2.11
+        }
+      }
+    },
+    {
+      "platform": [
+        "Darwin",
+        "arm64",
+        10
+      ],
+      "python": "3.12.13",
+      "postgres": "16.2",
+      "import_seconds": 35.3,
+      "import_peak_memory_mb": 90.4,
+      "table_and_indexes_mb": 111.4,
+      "requests_per_route": 300,
+      "clients": 1,
+      "http_latency": {
+        "summary": {
+          "p50_ms": 15.14,
+          "p95_ms": 18.74
+        },
+        "curve": {
+          "p50_ms": 52.64,
+          "p95_ms": 63.2
+        },
+        "list, first page": {
+          "p50_ms": 1.54,
+          "p95_ms": 3.82
+        },
+        "item": {
+          "p50_ms": 1.35,
+          "p95_ms": 3.24
+        }
+      }
+    },
+    {
+      "platform": [
+        "Darwin",
+        "arm64",
+        10
+      ],
+      "python": "3.12.13",
+      "postgres": "16.2",
+      "import_seconds": 79.1,
+      "import_peak_memory_mb": 78.1,
+      "table_and_indexes_mb": 111.4,
+      "requests_per_route": 300,
+      "clients": 1,
+      "http_latency": {
+        "summary": {
+          "p50_ms": 16.88,
+          "p95_ms": 18.93
+        },
+        "curve": {
+          "p50_ms": 65.67,
+          "p95_ms": 175.51
+        },
+        "list, first page": {
+          "p50_ms": 1.17,
+          "p95_ms": 2.75
+        },
+        "item": {
+          "p50_ms": 0.96,
+          "p95_ms": 2.43
+        }
+      }
+    }
+  ],
+  "queue": {
+    "measured_on": "2026-12-24",
+    "runs": [
+      {"clients": 10, "created_to_success_ms": {"p50": 39.24, "p95": 63.7}, "decisions": 1000, "elapsed_s": 0.688, "jobs": 100, "jobs_by_worker": [100], "jobs_per_s": 145.43, "observed_ms": {"p50": 61.41, "p95": 123.59}, "poll_ms": 50.0, "post_ms": {"p50": 2.76, "p95": 7.65}, "postgres": "16.2", "queue_ms": {"p50": 33.37, "p95": 56.91}, "workers": 1},
+      {"clients": 10, "created_to_success_ms": {"p50": 28.82, "p95": 44.51}, "decisions": 1000, "elapsed_s": 0.705, "jobs": 100, "jobs_by_worker": [49, 51], "jobs_per_s": 141.76, "observed_ms": {"p50": 70.06, "p95": 77.33}, "poll_ms": 50.0, "post_ms": {"p50": 5.9, "p95": 9.3}, "postgres": "16.2", "queue_ms": {"p50": 22.38, "p95": 37.93}, "workers": 2},
+      {"clients": 10, "created_to_success_ms": {"p50": 36.02, "p95": 58.62}, "decisions": 1000, "elapsed_s": 0.699, "jobs": 100, "jobs_by_worker": [100], "jobs_per_s": 143.13, "observed_ms": {"p50": 64.22, "p95": 111.09}, "poll_ms": 50.0, "post_ms": {"p50": 3.03, "p95": 9.79}, "postgres": "16.2", "queue_ms": {"p50": 30.16, "p95": 52.93}, "workers": 1},
+      {"clients": 10, "created_to_success_ms": {"p50": 36.71, "p95": 68.52}, "decisions": 1000, "elapsed_s": 0.814, "jobs": 100, "jobs_by_worker": [46, 54], "jobs_per_s": 122.87, "observed_ms": {"p50": 68.96, "p95": 133.68}, "poll_ms": 50.0, "post_ms": {"p50": 5.13, "p95": 9.14}, "postgres": "16.2", "queue_ms": {"p50": 31.85, "p95": 64.05}, "workers": 2},
+      {"clients": 10, "created_to_success_ms": {"p50": 35.24, "p95": 68.31}, "decisions": 1000, "elapsed_s": 0.748, "jobs": 100, "jobs_by_worker": [100], "jobs_per_s": 133.7, "observed_ms": {"p50": 66.94, "p95": 128.88}, "poll_ms": 50.0, "post_ms": {"p50": 3.2, "p95": 15.77}, "postgres": "16.2", "queue_ms": {"p50": 28.89, "p95": 65.29}, "workers": 1},
+      {"clients": 10, "created_to_success_ms": {"p50": 19.51, "p95": 65.17}, "decisions": 1000, "elapsed_s": 0.736, "jobs": 100, "jobs_by_worker": [47, 53], "jobs_per_s": 135.9, "observed_ms": {"p50": 66.19, "p95": 124.73}, "poll_ms": 50.0, "post_ms": {"p50": 3.8, "p95": 7.75}, "postgres": "16.2", "queue_ms": {"p50": 13.77, "p95": 59.76}, "workers": 2},
+      {"clients": 10, "created_to_success_ms": {"p50": 38.71, "p95": 66.01}, "decisions": 1000, "elapsed_s": 0.733, "jobs": 100, "jobs_by_worker": [100], "jobs_per_s": 136.48, "observed_ms": {"p50": 66.75, "p95": 131.13}, "poll_ms": 50.0, "post_ms": {"p50": 4.7, "p95": 8.57}, "postgres": "16.2", "queue_ms": {"p50": 32.71, "p95": 61.91}, "workers": 1},
+      {"clients": 10, "created_to_success_ms": {"p50": 34.63, "p95": 47.87}, "decisions": 1000, "elapsed_s": 0.702, "jobs": 100, "jobs_by_worker": [46, 54], "jobs_per_s": 142.36, "observed_ms": {"p50": 69.01, "p95": 75.4}, "poll_ms": 50.0, "post_ms": {"p50": 5.55, "p95": 9.07}, "postgres": "16.2", "queue_ms": {"p50": 26.38, "p95": 42.23}, "workers": 2},
+      {"clients": 10, "created_to_success_ms": {"p50": 37.64, "p95": 62.39}, "decisions": 1000, "elapsed_s": 0.785, "jobs": 100, "jobs_by_worker": [100], "jobs_per_s": 127.41, "observed_ms": {"p50": 66.62, "p95": 121.63}, "poll_ms": 50.0, "post_ms": {"p50": 4.18, "p95": 7.51}, "postgres": "16.2", "queue_ms": {"p50": 32.89, "p95": 57.88}, "workers": 1},
+      {"clients": 10, "created_to_success_ms": {"p50": 25.13, "p95": 59.57}, "decisions": 1000, "elapsed_s": 0.725, "jobs": 100, "jobs_by_worker": [49, 51], "jobs_per_s": 137.92, "observed_ms": {"p50": 66.27, "p95": 120.99}, "poll_ms": 50.0, "post_ms": {"p50": 4.27, "p95": 7.99}, "postgres": "16.2", "queue_ms": {"p50": 19.54, "p95": 54.35}, "workers": 2}
+    ]
+  }
+}

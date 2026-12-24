@@ -1,4 +1,4 @@
-# Tests, evidence and measurements
+# Tests and measurements
 
 ## Run them
 
@@ -34,7 +34,7 @@ A separate browser scenario runs the whole path against PostgreSQL, including a 
 
 ## Historical replay
 
-Three runs with the full log, one client, 300 requests per route after 20 warm-up requests. macOS on ARM64 with 10 CPUs, Python 3.12.13, PostgreSQL 16.2. The laptop was in normal use during the runs, so the spread is wide. [Raw results](evidence/history-latency.json)
+Three runs with the full log, one client, 300 requests per route after 20 warm-up requests. macOS on ARM64 with 10 CPUs, Python 3.12.13, PostgreSQL 16.2. The laptop was in normal use during the runs, so the spread is wide. [Raw results](measurements.json)
 
 | | Result |
 | --- | ---: |
@@ -55,22 +55,16 @@ Repeat it with the Python from `out/backend-v1/env-*/bin/`.
 python -B -m tests.service.measure_history ~/Downloads/BPI_Challenge_2019.xes
 ```
 
-## Worker recovery, 16 December 2026
+## Queue and worker
 
-- **Normal timings.** A 65 second calculation finished on its first attempt after four lease renewals. A frozen one was stopped after 120.0 s and the same worker completed the retry under the same run ID.
-- **Lost response.** Chromium sent a run and the response was cut off after the commit. The automatic retry got the same run ID. [Record](evidence/browser-lost-response.json)
-- **Cost of isolation.** The previous version calculated inside the worker. Eight pairs of runs with 10 clients and 3,200 jobs compared both versions.
+| 100 jobs, sent by 10 clients at the same time | Jobs per second | 95% done within |
+| --- | ---: | ---: |
+| One worker | 136 | 64 ms |
+| Two workers | 138 | 60 ms |
 
-| Version | Workers | Jobs per second, median | p95 to publication |
-| --- | ---: | ---: | ---: |
-| Before | 1 | 60 | 157 ms |
-| After | 1 | 122 | 71 ms |
-| Before | 2 | 62 | 152 ms |
-| After | 2 | 142 | 45 ms |
+These are medians of five runs on the same laptop on 24 December 2026. [Raw results](measurements.json). Repeat them with `python -B tests/load/measure.py`. On one laptop a second worker adds little speed. It is there so that the work goes on when the first one dies.
 
-Run the same workload with `python -B tests/load/measure.py`, and the normal timings above with `python -B -m tests.service.observe` (about three minutes).
-
-The gain comes from the shorter polling interval as well as the new process model. With two workers the p95 of accepting a request rose by 3 ms. Raw data: [series 1](evidence/worker-throughput-1.json), [series 2](evidence/worker-throughput-2.json), [macOS log](evidence/worker-recovery-macos.txt), [Linux log](evidence/worker-recovery-linux.txt), [first backend log](evidence/backend-v1.txt). These logs use the file paths of that date. Their commit hashes refer to the private repository where the project was developed.
+At the normal timings a calculation of 65 seconds finished on its first attempt, after four lease renewals. A frozen one was stopped after 120 seconds, and the same worker completed the retry under the same run ID. Repeat it with `python -B -m tests.service.observe`, which takes about three minutes.
 
 ## Not tested
 

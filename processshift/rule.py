@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -81,7 +82,7 @@ def judge(events: list[Event]) -> dict:
     return result("PASS", "RECEIPT_BEFORE_INVOICE")
 
 
-def analyse(events, *, details=True):
+def analyse(events) -> dict:
     ids, cases = {}, defaultdict(list)
     duplicates = 0
     for e in events:
@@ -94,46 +95,29 @@ def analyse(events, *, details=True):
         cases[e.case_id].append(e)
     if not ids:
         raise ValueError("empty input")
-    decisions, totals, variants, edges = [], Counter(), Counter(), Counter()
-    ambiguous = 0
+    decisions = []
     for case in sorted(cases):
         seq = sorted(cases[case], key=lambda e: (e.at, e.event_id))
-        actions = tuple(e.activity for e in seq)
-        if len(set(e.at for e in seq)) == len(seq):
-            variants[actions] += 1
-            edges.update(zip(actions, actions[1:]))
-        else:
-            ambiguous += 1
-        decision = judge(seq)
-        totals[decision["state"]] += 1
-        if details:
-            decision["timeline"] = [
-                {"id": e.event_id, "utc": e.at.isoformat(), "action": e.activity, "scope": e.scope}
-                for e in seq
-            ]
-            decisions.append(decision)
+        timeline = [
+            {"id": e.event_id, "utc": e.at.isoformat(), "action": e.activity, "scope": e.scope}
+            for e in seq
+        ]
+        decisions.append({**judge(seq), "timeline": timeline})
+    totals = Counter(d["state"] for d in decisions)
     resolved = totals["BLOCK"] + totals["PASS"]
     return {
         "rule": RULE,
         "events": len(ids),
         "duplicates": duplicates,
         "cases": len(cases),
-        "counts": {key: totals[key] for key in STATES},
+        "counts": {state: totals[state] for state in STATES},
         "decidable": resolved,
         "blocked_fraction": totals["BLOCK"] / resolved if resolved else None,
-        "ties_skipped_in_dfg": ambiguous,
-        "edges": [{"from": a, "to": b, "count": v} for (a, b), v in sorted(edges.items())],
-        "variants": [
-            {"path": list(a), "count": v}
-            for a, v in sorted(variants.items(), key=lambda p: (-p[1], p[0]))
-        ],
         "decisions": decisions,
     }
 
 
 def from_csv(path: Path):
-    import io
-
     content = path.read_bytes()
     reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig"), newline=""), strict=True)
     if tuple(reader.fieldnames or ()) != FIELDS:
