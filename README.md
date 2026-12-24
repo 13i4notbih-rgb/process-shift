@@ -26,8 +26,8 @@ So a hard block would stop 13,883 items to catch 14. A check after 7 days cuts t
 ```mermaid
 flowchart LR
   log[Event log] --> imp[Importer] --> db[(PostgreSQL)]
+  worker[Worker] <-->|jobs, results| db
   ui[Screen] --> api[FastAPI] --> db
-  db -- jobs --> worker[Worker] -- results --> db
 ```
 
 The numbers above come from the importer. It reads the log once, and after that the screen answers from the database. The queue and the worker run on a small sample of 10 items. They show how a calculation gets through crashes and lost answers.
